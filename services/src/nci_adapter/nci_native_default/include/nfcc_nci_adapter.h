@@ -14,6 +14,7 @@
  */
 #ifndef NFCC_NCI_ADAPTER_H
 #define NFCC_NCI_ADAPTER_H
+#include <atomic>
 #include <mutex>
 #include "extns.h"
 #include "ndef_utils.h"
@@ -199,15 +200,15 @@ private:
     OHOS::NFC::SynchronizeEvent nfcStartStopPollingEvent_;
     OHOS::NFC::SynchronizeEvent nfcSetPowerSubStateEvent_;
     OHOS::NFC::SynchronizeEvent nfcSetConfigEvent_;
-    bool isNfcEnabled_ = false;
+    std::atomic<bool> isNfcEnabled_{false};
     bool isRoutingInited_ = false;
     bool rfEnabled_ = false;
     bool discoveryEnabled_ = false;  // is polling or listening
     bool pollingEnabled_ = false;    // is polling for tag
-    bool isDisabling_ = false;
+    std::atomic<bool> isDisabling_{false};
     bool readerModeEnabled_ = false;
     unsigned long discoveryDuration_ = 0;
-    bool isTagActive_ = false;
+    std::atomic<bool> isTagActive_{false};
     unsigned char curScreenState_ = NFA_SCREEN_STATE_OFF_LOCKED;
     uint64_t lastRfFieldTime = 0;
     bool isRfFieldOn_ = false;

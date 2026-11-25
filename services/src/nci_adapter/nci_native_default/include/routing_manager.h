@@ -45,7 +45,7 @@ private:
     uint32_t GetDefaultProtoRouteAndPower(int defaultPaymentType);
 
     // update route settings
-    tNFA_TECHNOLOGY_MASK UpdateEeTechRouteSetting();
+    tNFA_TECHNOLOGY_MASK UpdateEeTechRouteSetting(const tNFA_EE_DISCOVER_REQ* eeInfo = nullptr);
     void UpdateDefaultRoute();
     void UpdateDefaultProtoRoute();
     void SetOffHostNfceeTechMask();

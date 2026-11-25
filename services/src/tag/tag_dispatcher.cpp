@@ -73,6 +73,7 @@ TagDispatcher::~TagDispatcher()
 
 void TagDispatcher::RegNdefMsgCb(const sptr<INdefMsgCallback> &callback)
 {
+    std::lock_guard<std::mutex> lock(ndefCbMutex_);
     ndefCb_ = callback;
 }
 
@@ -148,10 +149,15 @@ uint16_t TagDispatcher::HandleNdefDispatch(uint32_t tagDiscId, std::string &msg)
 void TagDispatcher::HandleOnNdefMsgDiscovered(const std::string &tagUid, const std::string &ndef,
     const std::string &payload, int ndefMsgType, uint32_t tagDiscId)
 {
-    if (ndefCb_ != nullptr) {
+    sptr<INdefMsgCallback> callback;
+    {
+        std::lock_guard<std::mutex> lock(ndefCbMutex_);
+        callback = ndefCb_;
+    }
+    if (callback != nullptr) {
         KITS::TagInfoParcelable* tagInfoParcel = GetTagInfoParcelableFromTag(tagDiscId);
         if (tagInfoParcel != nullptr) {
-            ndefCbRes_ = ndefCb_->OnNdefMsgDiscovered(tagUid, ndef, payload, ndefMsgType, tagInfoParcel);
+            ndefCbRes_ = callback->OnNdefMsgDiscovered(tagUid, ndef, payload, ndefMsgType, tagInfoParcel);
             delete tagInfoParcel;
             tagInfoParcel = nullptr;
         } else {

@@ -84,6 +84,7 @@ public:
     void SetForegroundAbility(const std::string &bundleName, const std::string &abilityName, int abilityState);
 
 private:
+    std::shared_ptr<NfcPollingParams> GetPollingParametersLocked();
     bool CheckForegroundApp(const std::string &readerBundle);
     bool IsVendorInForeground();
 

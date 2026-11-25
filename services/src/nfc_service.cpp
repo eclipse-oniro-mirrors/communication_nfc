@@ -130,7 +130,7 @@ void NfcService::UnloadNfcSa()
 #ifndef DTFUZZ_TEST // not for fuzz
     InfoLog("%{public}s enter, systemAbilityId = [%{public}d] unloading", __func__, KITS::NFC_MANAGER_SYS_ABILITY_ID);
     if (nfcState_ != KITS::STATE_OFF) {
-        InfoLog("%{public}s nfc state = [%{public}d] skip unload", __func__, nfcState_);
+        InfoLog("%{public}s nfc state = [%{public}d] skip unload", __func__, nfcState_.load());
         return;
     }
     sptr<ISystemAbilityManager> samgr =
@@ -200,7 +200,7 @@ int NfcService::VendorRefreshRoutes()
         ErrorLog("ceService_ is nullptr");
         return KITS::ERR_HCE_PARAMETERS;
     }
-    if (ExternalDepsProxy::GetInstance().IsHceAppFromVendor(ceService_->defaultPaymentElement_) ||
+    if (ExternalDepsProxy::GetInstance().IsHceAppFromVendor(ceService_->GetElementSnapshot().defaultElement) ||
         ExternalDepsProxy::GetInstance().IsHaveOtherAidInVendor()) {
         ceService_->ConfigRoutingAndCommit();
     } else {
@@ -382,7 +382,7 @@ bool NfcService::IsMaxSwitchRetryTime()
 
 bool NfcService::DoTurnOn()
 {
-    InfoLog("Nfc do turn on: current state %{public}d", nfcState_);
+    InfoLog("Nfc do turn on: current state %{public}d", nfcState_.load());
 
     CancelUnloadNfcSaTimer();
     UpdateNfcState(KITS::STATE_TURNING_ON);
@@ -446,7 +446,7 @@ bool NfcService::DoTurnOn()
 
 bool NfcService::DoTurnOff()
 {
-    InfoLog("Nfc do turn off: current state %{public}d", nfcState_);
+    InfoLog("Nfc do turn off: current state %{public}d", nfcState_.load());
     UpdateNfcState(KITS::STATE_TURNING_OFF);
     NotifyMessageToVendor(KITS::NFC_SWITCH_KEY, std::to_string(KITS::STATE_TURNING_OFF));
 
@@ -601,7 +601,7 @@ int NfcService::RemoveAllRegisterCallBack(Security::AccessToken::AccessTokenID c
 
 void NfcService::UpdateNfcState(int newState)
 {
-    InfoLog("Update nfc state: oldState %{public}d, newState %{public}d", nfcState_, newState);
+    InfoLog("Update nfc state: oldState %{public}d, newState %{public}d", nfcState_.load(), newState);
     std::lock_guard<std::mutex> lock(mutex_);
     if (newState == nfcState_) {
         return;
@@ -613,7 +613,7 @@ void NfcService::UpdateNfcState(int newState)
     if (!shouldBlockNfcStateChange) {
         ExternalDepsProxy::GetInstance().UpdateNfcState(newState);
         ExternalDepsProxy::GetInstance().PublishNfcStateChanged(newState);
-        InfoLog("Update nfc state: nfcState_ %{public}d, newState %{public}d succ", nfcState_, newState);
+        InfoLog("Update nfc state: nfcState_ %{public}d, newState %{public}d succ", nfcState_.load(), newState);
 
         // notify the nfc state changed by callback to JS APP
         InfoLog("stateRecords_.size[%{public}zu]", stateRecords_.size());
@@ -637,7 +637,7 @@ void NfcService::UpdateNfcState(int newState)
 
 int NfcService::GetNfcState()
 {
-    InfoLog("get nfc state[%{public}d]", nfcState_);
+    InfoLog("get nfc state[%{public}d]", nfcState_.load());
     return nfcState_;
 }
 
@@ -654,7 +654,7 @@ int NfcService::GetNciVersion()
 
 bool NfcService::IsNfcEnabled()
 {
-    InfoLog("IsNfcEnabled, nfcState_=%{public}d", nfcState_);
+    InfoLog("IsNfcEnabled, nfcState_=%{public}d", nfcState_.load());
     return (nfcState_ == KITS::STATE_ON);
 }
 
@@ -663,7 +663,7 @@ void NfcService::HandleShutdown()
     std::lock_guard<std::mutex> lock(mutex_);
     int nfcStateFromParam = ExternalDepsProxy::GetInstance().GetNfcStateFromParam();
     InfoLog("device is shutting down, nfcState_ = %{public}d, nfcStateFromParam = %{public}d",
-        nfcState_, nfcStateFromParam);
+        nfcState_.load(), nfcStateFromParam);
     ExternalDepsProxy::GetInstance().WriteShutDownNfcStateHiSysEvent(nfcState_, nfcStateFromParam);
     if (nfcState_ == KITS::STATE_TURNING_ON || nfcState_ == KITS::STATE_ON || nfcStateFromParam == KITS::STATE_ON) {
         ExternalDepsProxy::GetInstance().UpdateNfcState(KITS::STATE_ON);

@@ -86,14 +86,22 @@ bool RoutingManager::Initialize()
     // NFA_EE_REGISTER_EVT and NFA_EE_DISCOVER_REQ_EVT may come at the same time
     // wait 100ms here to avoid timing issue in executing eeInfoEvent_
     usleep(EE_INFO_WAITE_INTERVAL);
-    if ((defaultOffHostRoute_ != 0) || (defaultFelicaRoute_ != 0)) {
+    tNFA_EE_DISCOVER_REQ eeInfoSnapshot = {};
+    {
         SynchronizeGuard guard(eeInfoEvent_);
-        if (!isEeInfoReceived_) {
-            InfoLog("Initialize: Waiting for EE info");
-            eeInfoEvent_.Wait(); // wait for NFA_EE_DISCOVER_REQ_EVT if eeinfo not received
+        if ((defaultOffHostRoute_ != 0) || (defaultFelicaRoute_ != 0)) {
+            if (!isEeInfoReceived_) {
+                InfoLog("Initialize: Waiting for EE info");
+                eeInfoEvent_.Wait(); // wait for NFA_EE_DISCOVER_REQ_EVT if eeinfo not received
+            }
+        }
+        int copyStatus = memcpy_s(&eeInfoSnapshot, sizeof(eeInfoSnapshot), &eeInfo_, sizeof(eeInfo_));
+        if (copyStatus != 0) {
+            ErrorLog("Initialize: copy eeInfo failed; error=%{public}d", copyStatus);
+            return false;
         }
     }
-    seTechMask_ = UpdateEeTechRouteSetting();
+    seTechMask_ = UpdateEeTechRouteSetting(&eeInfoSnapshot);
 
     // Set the host-routing Tech
     status = NFA_CeSetIsoDepListenTech(
@@ -552,30 +560,31 @@ void RoutingManager::Deinitialize()
     OnNfcDeinit();
 }
 
-tNFA_TECHNOLOGY_MASK RoutingManager::UpdateEeTechRouteSetting()
+tNFA_TECHNOLOGY_MASK RoutingManager::UpdateEeTechRouteSetting(const tNFA_EE_DISCOVER_REQ* info)
 {
+    const tNFA_EE_DISCOVER_REQ& eeInfo = (info != nullptr) ? *info : eeInfo_;
     const tNFA_TECHNOLOGY_MASK noSeTechMask = 0x00;
     tNFA_TECHNOLOGY_MASK allSeTechMask = noSeTechMask;
-    InfoLog("UpdateEeTechRouteSetting: eeInfo_.num_ee = 0x%{public}02x", (int)eeInfo_.num_ee);
+    InfoLog("UpdateEeTechRouteSetting: eeInfo_.num_ee = 0x%{public}02x", (int)eeInfo.num_ee);
     tNFA_STATUS status;
-    for (uint8_t i = 0; i < eeInfo_.num_ee; i++) {
-        tNFA_HANDLE eeHandle = eeInfo_.ee_disc_info[i].ee_handle;
+    for (uint8_t i = 0; i < eeInfo.num_ee; i++) {
+        tNFA_HANDLE eeHandle = eeInfo.ee_disc_info[i].ee_handle;
         tNFA_TECHNOLOGY_MASK seTechMask = 0;
         InfoLog("UpdateEeTechRouteSetting: EE[%{public}u] Handle: 0x%{public}04x  techA: 0x%{public}02x  techB: "
             "0x%{public}02x  techF: 0x%{public}02x  techBprime: 0x%{public}02x",
-            i, eeHandle, eeInfo_.ee_disc_info[i].la_protocol, eeInfo_.ee_disc_info[i].lb_protocol,
-            eeInfo_.ee_disc_info[i].lf_protocol, eeInfo_.ee_disc_info[i].lbp_protocol);
+            i, eeHandle, eeInfo.ee_disc_info[i].la_protocol, eeInfo.ee_disc_info[i].lb_protocol,
+            eeInfo.ee_disc_info[i].lf_protocol, eeInfo.ee_disc_info[i].lbp_protocol);
 
         if ((defaultOffHostRoute_ != 0) && (eeHandle == (defaultOffHostRoute_ | NFA_HANDLE_GROUP_EE))) {
-            if (eeInfo_.ee_disc_info[i].la_protocol != 0) {
+            if (eeInfo.ee_disc_info[i].la_protocol != 0) {
                 seTechMask |= NFA_TECHNOLOGY_MASK_A;
             }
-            if (eeInfo_.ee_disc_info[i].lb_protocol != 0) {
+            if (eeInfo.ee_disc_info[i].lb_protocol != 0) {
                 seTechMask |= NFA_TECHNOLOGY_MASK_B;
             }
         }
         if ((defaultFelicaRoute_ != 0) && (eeHandle == (defaultFelicaRoute_ | NFA_HANDLE_GROUP_EE))) {
-            if (eeInfo_.ee_disc_info[i].lf_protocol != 0) {
+            if (eeInfo.ee_disc_info[i].lf_protocol != 0) {
                 seTechMask |= NFA_TECHNOLOGY_MASK_F;
             }
         }
@@ -612,9 +621,22 @@ tNFA_TECHNOLOGY_MASK RoutingManager::UpdateEeTechRouteSetting()
 bool RoutingManager::CommitRouting()
 {
     tNFA_STATUS status = 0;
-    if (isEeInfoChanged_) {
-        seTechMask_ = UpdateEeTechRouteSetting();
-        isEeInfoChanged_ = false;
+    bool shouldUpdate = false;
+    tNFA_EE_DISCOVER_REQ eeInfoSnapshot = {};
+    {
+        SynchronizeGuard guard(eeInfoEvent_);
+        if (isEeInfoChanged_) {
+            int copyStatus = memcpy_s(&eeInfoSnapshot, sizeof(eeInfoSnapshot), &eeInfo_, sizeof(eeInfo_));
+            if (copyStatus != 0) {
+                ErrorLog("CommitRouting: copy eeInfo failed; error=%{public}d", copyStatus);
+                return false;
+            }
+            shouldUpdate = true;
+            isEeInfoChanged_ = false;
+        }
+    }
+    if (shouldUpdate) {
+        seTechMask_ = UpdateEeTechRouteSetting(&eeInfoSnapshot);
     }
     {
         SynchronizeGuard guard(eeUpdateEvent_);

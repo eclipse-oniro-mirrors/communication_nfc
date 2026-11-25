@@ -14,6 +14,7 @@
  */
 #ifndef TAG_NCI_ADAPTER_RW_H
 #define TAG_NCI_ADAPTER_RW_H
+#include <atomic>
 #include <mutex>
 #include <vector>
 #include "ndef_utils.h"
@@ -108,7 +109,7 @@ private:
 
     bool isWaitingDeactRst_ = false; // deactive wrating state in reselect command can be modeified only in reselect
     bool isCashbee_ = false;
-    TagState tagState_ = IDLE;
+    std::atomic<TagState> tagState_{IDLE};
     // tag connection status data
     bool isInTransceive_ = false;
     bool isTransceiveTimeout_ = false;

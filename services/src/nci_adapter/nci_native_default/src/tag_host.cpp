@@ -152,6 +152,7 @@ bool TagHost::IsTagFieldOn()
 void TagHost::PauseFieldChecking()
 {
     DebugLog("TagHost::PauseFieldChecking");
+    NFC::SynchronizeGuard guard(fieldCheckWatchDog_);
     isPauseFieldChecking_ = true;
     isSkipNextFieldChecking_ = true;
 }
@@ -159,6 +160,7 @@ void TagHost::PauseFieldChecking()
 void TagHost::ResumeFieldChecking()
 {
     DebugLog("TagHost::ResumeFieldChecking");
+    NFC::SynchronizeGuard guard(fieldCheckWatchDog_);
     isPauseFieldChecking_ = false;
     isSkipNextFieldChecking_ = true;
 }
@@ -200,10 +202,13 @@ void TagHost::FieldCheckingThread(uint32_t delayedMs)
 void TagHost::StartFieldOnChecking(uint32_t delayedMs)
 {
     DebugLog("TagHost::StartFieldOnChecking");
-    isTagFieldOn_ = true;
-    isFieldChecking_ = true;
-    isSkipNextFieldChecking_ = false;
-    isPauseFieldChecking_ = false;
+    {
+        NFC::SynchronizeGuard guard(fieldCheckWatchDog_);
+        isTagFieldOn_ = true;
+        isFieldChecking_ = true;
+        isSkipNextFieldChecking_ = false;
+        isPauseFieldChecking_ = false;
+    }
     if (delayedMs <= 0) {
         delayedMs = DEFAULT_PRESENCE_CHECK_WATCH_DOG_TIMEOUT;
     }

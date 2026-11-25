@@ -87,6 +87,13 @@ public:
     void HandleDataShareReady();
 
 private:
+    struct ElementSnapshot {
+        ElementName defaultElement;
+        bool defaultInstalled = false;
+        ElementName foregroundElement;
+    };
+
+    ElementSnapshot GetElementSnapshot();
     void BuildAidEntries(std::map<std::string, AidEntry> &aidEntries);
     void ClearAidEntriesCache();
     bool IsDynamicAid(const std::string &targetAid);
