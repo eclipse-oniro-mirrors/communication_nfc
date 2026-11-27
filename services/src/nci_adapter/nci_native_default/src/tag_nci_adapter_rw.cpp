@@ -431,7 +431,7 @@ int TagNciAdapterRw::Transceive(const std::string& request, std::string& respons
 {
     if (!IsTagActive() || (tagState_ != ACTIVE)) {
         ErrorLog("Transceive, IsTagActive:%{public}d, tagState_::%{public}d",
-            IsTagActive(), tagState_.load());
+            IsTagActive(), tagState_);
         return NFA_STATUS_BUSY;
     }
     tNFA_STATUS status = NFA_STATUS_FAILED;
