@@ -60,7 +60,7 @@
             "name":"TransportCardText",
             "value":"%s။ လက်ကျန်- %.2f RMB",
             "attr":{
-                "priority":"translate"
+                "priority":"LT"
             }
         },
         {

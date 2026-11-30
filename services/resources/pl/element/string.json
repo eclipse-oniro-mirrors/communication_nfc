@@ -60,7 +60,7 @@
             "name":"TransportCardText",
             "value":"%s. Saldo: %.2f RMB",
             "attr":{
-                "priority":"translate"
+                "priority":"LT"
             }
         },
         {

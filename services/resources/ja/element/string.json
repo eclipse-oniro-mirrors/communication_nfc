@@ -32,7 +32,7 @@
             "name":"TransportCardText",
             "value":"%s。残高：%.2f RMB",
             "attr":{
-                "priority":"translate"
+                "priority":"LT"
             }
         },
         {

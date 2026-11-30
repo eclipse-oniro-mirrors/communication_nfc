@@ -58,7 +58,7 @@
         },
         {
             "name":"TransportCardText",
-            "value":"發現%s，餘額：%.2f 元",
+            "value":"發現%s，餘額：%.2f元",
             "attr":{
                 "priority":"LT"
             }

@@ -60,7 +60,7 @@
             "name":"TransportCardText",
             "value":"%s. الرصيد: %.2f يوان صيني",
             "attr":{
-                "priority":"translate"
+                "priority":"LT"
             }
         },
         {
