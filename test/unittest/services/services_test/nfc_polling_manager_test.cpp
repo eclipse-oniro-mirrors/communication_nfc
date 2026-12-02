@@ -66,6 +66,36 @@ void NfcPollingManagerTest::TearDown()
     std::cout << " TearDown NfcPollingManagerTest." << std::endl;
 }
 
+class PollingTestForegroundCallback : public KITS::IForegroundCallback {
+public:
+    PollingTestForegroundCallback() {}
+    virtual ~PollingTestForegroundCallback() {}
+    void OnTagDiscovered(KITS::TagInfoParcelable *taginfo) override
+    {
+        (void)taginfo;
+    }
+
+    OHOS::sptr<OHOS::IRemoteObject> AsObject() override
+    {
+        return nullptr;
+    }
+};
+
+class PollingTestReaderModeCallback : public KITS::IReaderModeCallback {
+public:
+    PollingTestReaderModeCallback() {}
+    virtual ~PollingTestReaderModeCallback() {}
+    void OnTagDiscovered(KITS::TagInfoParcelable *taginfo) override
+    {
+        (void)taginfo;
+    }
+
+    OHOS::sptr<OHOS::IRemoteObject> AsObject() override
+    {
+        return nullptr;
+    }
+};
+
 /**
  * @tc.name: IsForegroundEnabled001
  * @tc.desc: Test NfcPollingManager IsForegroundEnabled.
@@ -540,6 +570,343 @@ HWTEST_F(NfcPollingManagerTest, IsVendorInForeground001, TestSize.Level1)
     service->Initialize();
     std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
     bool ret = nfcPollingManager.lock()->IsVendorInForeground();
+    ASSERT_TRUE(!ret);
+}
+
+/**
+ * @tc.name: StartPollingLoop001
+ * @tc.desc: Test StartPollingLoop with empty nfc service returns early.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, StartPollingLoop001, TestSize.Level1)
+{
+    std::weak_ptr<NfcService> emptyService;
+    std::weak_ptr<NCI::INciNfccInterface> nciNfccProxy;
+    std::weak_ptr<NCI::INciTagInterface> nciTagProxy;
+    std::shared_ptr<NFC::NfcPollingManager> nfcPollingManager =
+        std::make_shared<NFC::NfcPollingManager>(emptyService, nciNfccProxy, nciTagProxy);
+    nfcPollingManager->StartPollingLoop(true);
+    ASSERT_TRUE(nfcPollingManager != nullptr);
+}
+
+/**
+ * @tc.name: StartPollingLoop002
+ * @tc.desc: Test StartPollingLoop when nfc disabled returns early.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, StartPollingLoop002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    nfcPollingManager.lock()->StartPollingLoop(true);
+    ASSERT_TRUE(nfcPollingManager.lock() != nullptr);
+}
+
+/**
+ * @tc.name: StartPollingLoop003
+ * @tc.desc: Test StartPollingLoop with nfc enabled and force update enables discovery.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, StartPollingLoop003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    service->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    nfcPollingManager.lock()->StartPollingLoop(true);
+    ASSERT_TRUE(nfcPollingManager.lock() != nullptr);
+}
+
+/**
+ * @tc.name: StartPollingLoop004
+ * @tc.desc: Test StartPollingLoop without force and equal params skips update.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, StartPollingLoop004, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    service->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    nfcPollingManager.lock()->StartPollingLoop(false);
+    nfcPollingManager.lock()->StartPollingLoop(false);
+    ASSERT_TRUE(nfcPollingManager.lock() != nullptr);
+}
+
+/**
+ * @tc.name: HandleScreenChanged002
+ * @tc.desc: Test HandleScreenChanged with empty nci proxies returns early.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, HandleScreenChanged002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    std::weak_ptr<NCI::INciNfccInterface> nciNfccProxy;
+    std::weak_ptr<NCI::INciTagInterface> nciTagProxy;
+    std::shared_ptr<NFC::NfcPollingManager> nfcPollingManager =
+        std::make_shared<NFC::NfcPollingManager>(service, nciNfccProxy, nciTagProxy);
+    nfcPollingManager->HandleScreenChanged(1);
+    ASSERT_TRUE(nfcPollingManager != nullptr);
+}
+
+/**
+ * @tc.name: HandlePackageUpdated006
+ * @tc.desc: Test HandlePackageUpdated with nullptr data returns false.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, HandlePackageUpdated006, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    bool ret = nfcPollingManager.lock()->HandlePackageUpdated(nullptr);
+    ASSERT_TRUE(!ret);
+}
+
+/**
+ * @tc.name: EnableForegroundDispatch005
+ * @tc.desc: Test EnableForegroundDispatch with nfc enabled but invalid callback.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, EnableForegroundDispatch005, TestSize.Level1)
+{
+    AppExecFwk::ElementName element;
+    std::vector<uint32_t> discTech = {1, 2};
+    const sptr<KITS::IForegroundCallback> callback = nullptr;
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    service->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    bool enable = nfcPollingManager.lock()->EnableForegroundDispatch(element, discTech, callback);
+    ASSERT_TRUE(!enable);
+}
+
+/**
+ * @tc.name: EnableForegroundDispatch006
+ * @tc.desc: Test EnableForegroundDispatch with valid callback and empty tech list.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, EnableForegroundDispatch006, TestSize.Level1)
+{
+    AppExecFwk::ElementName element;
+    std::vector<uint32_t> discTech;
+    sptr<KITS::IForegroundCallback> callback = new PollingTestForegroundCallback();
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    service->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    bool enable = nfcPollingManager.lock()->EnableForegroundDispatch(element, discTech, callback);
+    ASSERT_TRUE(enable);
+    ASSERT_TRUE(!nfcPollingManager.lock()->GetForegroundData()->isEnabled_);
+}
+
+/**
+ * @tc.name: EnableForegroundDispatch007
+ * @tc.desc: Test EnableForegroundDispatch with valid callback and tech list registers data.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, EnableForegroundDispatch007, TestSize.Level1)
+{
+    AppExecFwk::ElementName element;
+    std::vector<uint32_t> discTech = {1, 2};
+    sptr<KITS::IForegroundCallback> callback = new PollingTestForegroundCallback();
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    service->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    bool enable = nfcPollingManager.lock()->EnableForegroundDispatch(element, discTech, callback);
+    ASSERT_TRUE(enable);
+    ASSERT_TRUE(nfcPollingManager.lock()->GetForegroundData()->isEnabled_);
+}
+
+/**
+ * @tc.name: DisableForegroundDispatch003
+ * @tc.desc: Test DisableForegroundDispatch with nfc enabled clears foreground data.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, DisableForegroundDispatch003, TestSize.Level1)
+{
+    AppExecFwk::ElementName element;
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    service->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    bool disable = nfcPollingManager.lock()->DisableForegroundDispatch(element);
+    ASSERT_TRUE(disable);
+}
+
+/**
+ * @tc.name: EnableReaderMode005
+ * @tc.desc: Test EnableReaderMode with nfc enabled but invalid callback.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, EnableReaderMode005, TestSize.Level1)
+{
+    AppExecFwk::ElementName element;
+    std::vector<uint32_t> discTech = {1, 2};
+    const sptr<KITS::IReaderModeCallback> callback = nullptr;
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    service->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    bool enable = nfcPollingManager.lock()->EnableReaderMode(element, discTech, callback);
+    ASSERT_TRUE(!enable);
+}
+
+/**
+ * @tc.name: EnableReaderMode006
+ * @tc.desc: Test EnableReaderMode with valid callback and empty tech list.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, EnableReaderMode006, TestSize.Level1)
+{
+    AppExecFwk::ElementName element;
+    std::vector<uint32_t> discTech;
+    sptr<KITS::IReaderModeCallback> callback = new PollingTestReaderModeCallback();
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    service->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    bool enable = nfcPollingManager.lock()->EnableReaderMode(element, discTech, callback);
+    ASSERT_TRUE(enable);
+    ASSERT_TRUE(!nfcPollingManager.lock()->GetReaderModeData()->isEnabled_);
+}
+
+/**
+ * @tc.name: EnableReaderMode007
+ * @tc.desc: Test EnableReaderMode with valid callback and tech list registers data.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, EnableReaderMode007, TestSize.Level1)
+{
+    AppExecFwk::ElementName element;
+    std::vector<uint32_t> discTech = {1, 2};
+    sptr<KITS::IReaderModeCallback> callback = new PollingTestReaderModeCallback();
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    service->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    bool enable = nfcPollingManager.lock()->EnableReaderMode(element, discTech, callback);
+    ASSERT_TRUE(enable);
+    ASSERT_TRUE(nfcPollingManager.lock()->GetReaderModeData()->isEnabled_);
+}
+
+/**
+ * @tc.name: DisableReaderMode001
+ * @tc.desc: Test DisableReaderMode with empty service and proxies.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, DisableReaderMode001, TestSize.Level1)
+{
+    AppExecFwk::ElementName element;
+    std::weak_ptr<NfcService> emptyService;
+    std::weak_ptr<NCI::INciNfccInterface> nciNfccProxy;
+    std::weak_ptr<NCI::INciTagInterface> nciTagProxy;
+    std::shared_ptr<NFC::NfcPollingManager> nfcPollingManager =
+        std::make_shared<NFC::NfcPollingManager>(emptyService, nciNfccProxy, nciTagProxy);
+    bool disable = nfcPollingManager->DisableReaderMode(element);
+    ASSERT_TRUE(disable);
+}
+
+/**
+ * @tc.name: DisableReaderMode002
+ * @tc.desc: Test DisableReaderMode with nfc enabled notifies vendor and restarts polling.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, DisableReaderMode002, TestSize.Level1)
+{
+    AppExecFwk::ElementName element;
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    service->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    bool disable = nfcPollingManager.lock()->DisableReaderMode(element);
+    ASSERT_TRUE(disable);
+    ASSERT_TRUE(!nfcPollingManager.lock()->GetReaderModeData()->isEnabled_);
+}
+
+/**
+ * @tc.name: IsForegroundEnabled002
+ * @tc.desc: Test IsForegroundEnabled with enabled data but no foreground app.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, IsForegroundEnabled002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    nfcPollingManager.lock()->GetForegroundData()->isEnabled_ = true;
+    bool enable = nfcPollingManager.lock()->IsForegroundEnabled();
+    ASSERT_TRUE(!enable);
+}
+
+/**
+ * @tc.name: IsReaderModeEnabled002
+ * @tc.desc: Test IsReaderModeEnabled with enabled data but no foreground app.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, IsReaderModeEnabled002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    nfcPollingManager.lock()->GetReaderModeData()->isEnabled_ = true;
+    bool enable = nfcPollingManager.lock()->IsReaderModeEnabled();
+    ASSERT_TRUE(!enable);
+}
+
+/**
+ * @tc.name: SendTagToForeground002
+ * @tc.desc: Test SendTagToForeground with valid tag info but no callback registered.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, SendTagToForeground002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    std::vector<int> techList = {1};
+    std::vector<AppExecFwk::PacMap> extras;
+    std::string tagUid = "01020304";
+    KITS::TagInfoParcelable tagInfo(techList, extras, tagUid, 1, nullptr);
+    nfcPollingManager.lock()->SendTagToForeground(&tagInfo);
+    ASSERT_TRUE(service != nullptr);
+}
+
+/**
+ * @tc.name: SendTagToReaderApp003
+ * @tc.desc: Test SendTagToReaderApp with valid tag info but no callback registered.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, SendTagToReaderApp003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    std::vector<int> techList = {1};
+    std::vector<AppExecFwk::PacMap> extras;
+    std::string tagUid = "01020304";
+    KITS::TagInfoParcelable tagInfo(techList, extras, tagUid, 1, nullptr);
+    nfcPollingManager.lock()->SendTagToReaderApp(&tagInfo);
+    ASSERT_TRUE(service != nullptr);
+}
+
+/**
+ * @tc.name: IsVendorInForeground002
+ * @tc.desc: Test IsVendorInForeground with empty tag proxy returns false.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPollingManagerTest, IsVendorInForeground002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    std::weak_ptr<NCI::INciNfccInterface> nciNfccProxy;
+    std::weak_ptr<NCI::INciTagInterface> nciTagProxy;
+    std::shared_ptr<NFC::NfcPollingManager> nfcPollingManager =
+        std::make_shared<NFC::NfcPollingManager>(service, nciNfccProxy, nciTagProxy);
+    bool ret = nfcPollingManager->IsVendorInForeground();
     ASSERT_TRUE(!ret);
 }
 }

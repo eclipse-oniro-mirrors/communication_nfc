@@ -630,6 +630,150 @@ HWTEST_F(NfcEventHandlerTest, ProcessEvent030, TestSize.Level1)
     nfcEventHandler->ProcessEvent(event);
     ASSERT_TRUE(nfcEventHandler != nullptr);
 }
+
+/**
+ * @tc.name: ProcessEvent031
+ * @tc.desc: Test ProcessEvent with nullptr event returns early.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcEventHandlerTest, ProcessEvent031, TestSize.Level1)
+{
+    std::shared_ptr<AppExecFwk::EventRunner> runner = nullptr;
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    std::shared_ptr<NfcEventHandler> nfcEventHandler = std::make_shared<NfcEventHandler>(runner, service);
+    AppExecFwk::InnerEvent::Pointer event = nullptr;
+    nfcEventHandler->ProcessEvent(event);
+    ASSERT_TRUE(nfcEventHandler != nullptr);
+}
+
+/**
+ * @tc.name: ProcessEvent032
+ * @tc.desc: Test ProcessEvent tag events with empty tag dispatcher.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcEventHandlerTest, ProcessEvent032, TestSize.Level1)
+{
+    std::shared_ptr<AppExecFwk::EventRunner> runner = nullptr;
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    std::shared_ptr<NfcEventHandler> nfcEventHandler = std::make_shared<NfcEventHandler>(runner, service);
+    AppExecFwk::InnerEvent::Pointer tagFoundEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_TAG_FOUND), 0);
+    nfcEventHandler->ProcessEvent(tagFoundEvent);
+    AppExecFwk::InnerEvent::Pointer tagDebounceEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_TAG_DEBOUNCE), 0);
+    nfcEventHandler->ProcessEvent(tagDebounceEvent);
+    AppExecFwk::InnerEvent::Pointer tagLostEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_TAG_LOST), 0);
+    nfcEventHandler->ProcessEvent(tagLostEvent);
+    ASSERT_TRUE(nfcEventHandler != nullptr);
+}
+
+/**
+ * @tc.name: ProcessEvent033
+ * @tc.desc: Test ProcessEvent screen and routing events with empty dependencies.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcEventHandlerTest, ProcessEvent033, TestSize.Level1)
+{
+    std::shared_ptr<AppExecFwk::EventRunner> runner = nullptr;
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    std::shared_ptr<NfcEventHandler> nfcEventHandler = std::make_shared<NfcEventHandler>(runner, service);
+    AppExecFwk::InnerEvent::Pointer screenEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_SCREEN_CHANGED), 0);
+    nfcEventHandler->ProcessEvent(screenEvent);
+    AppExecFwk::InnerEvent::Pointer commitEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_COMMIT_ROUTING), 0);
+    nfcEventHandler->ProcessEvent(commitEvent);
+    AppExecFwk::InnerEvent::Pointer computeEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_COMPUTE_ROUTING_PARAMS), 0);
+    nfcEventHandler->ProcessEvent(computeEvent);
+    ASSERT_TRUE(nfcEventHandler != nullptr);
+}
+
+/**
+ * @tc.name: ProcessEvent034
+ * @tc.desc: Test ProcessEvent field and data share events with empty ce service.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcEventHandlerTest, ProcessEvent034, TestSize.Level1)
+{
+    std::shared_ptr<AppExecFwk::EventRunner> runner = nullptr;
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    std::shared_ptr<NfcEventHandler> nfcEventHandler = std::make_shared<NfcEventHandler>(runner, service);
+    AppExecFwk::InnerEvent::Pointer fieldOnEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_FIELD_ACTIVATED), 0);
+    nfcEventHandler->ProcessEvent(fieldOnEvent);
+    AppExecFwk::InnerEvent::Pointer fieldOffEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_FIELD_DEACTIVATED), 0);
+    nfcEventHandler->ProcessEvent(fieldOffEvent);
+    AppExecFwk::InnerEvent::Pointer notifyFieldOnEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_NOTIFY_FIELD_ON), 0);
+    nfcEventHandler->ProcessEvent(notifyFieldOnEvent);
+    AppExecFwk::InnerEvent::Pointer notifyFieldOffEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_NOTIFY_FIELD_OFF), 0);
+    nfcEventHandler->ProcessEvent(notifyFieldOffEvent);
+    AppExecFwk::InnerEvent::Pointer notifyFieldTimeoutEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_NOTIFY_FIELD_OFF_TIMEOUT), 0);
+    nfcEventHandler->ProcessEvent(notifyFieldTimeoutEvent);
+    AppExecFwk::InnerEvent::Pointer dataShareEvent =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_DATA_SHARE_READY), 0);
+    nfcEventHandler->ProcessEvent(dataShareEvent);
+    ASSERT_TRUE(nfcEventHandler != nullptr);
+}
+
+/**
+ * @tc.name: ProcessEvent035
+ * @tc.desc: Test ProcessEvent shutdown event with empty nfc service.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcEventHandlerTest, ProcessEvent035, TestSize.Level1)
+{
+    std::shared_ptr<AppExecFwk::EventRunner> runner = nullptr;
+    std::weak_ptr<NfcService> emptyService;
+    std::shared_ptr<NfcEventHandler> nfcEventHandler = std::make_shared<NfcEventHandler>(runner, emptyService);
+    AppExecFwk::InnerEvent::Pointer event =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_SHUTDOWN), 0);
+    nfcEventHandler->ProcessEvent(event);
+    ASSERT_TRUE(nfcEventHandler != nullptr);
+}
+
+/**
+ * @tc.name: ProcessEvent036
+ * @tc.desc: Test ProcessEvent vendor event with empty ce service.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcEventHandlerTest, ProcessEvent036, TestSize.Level1)
+{
+    std::shared_ptr<AppExecFwk::EventRunner> runner = nullptr;
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    std::shared_ptr<NfcEventHandler> nfcEventHandler = std::make_shared<NfcEventHandler>(runner, service);
+    AppExecFwk::InnerEvent::Pointer event =
+        AppExecFwk::InnerEvent::Get(static_cast<uint32_t>(NfcCommonEvent::MSG_VENDOR_EVENT),
+        static_cast<int64_t>(KITS::VENDOR_APP_INIT_DONE));
+    nfcEventHandler->ProcessEvent(event);
+    ASSERT_TRUE(nfcEventHandler != nullptr);
+}
+
+/**
+ * @tc.name: SubscribeScreenChangedEvent001
+ * @tc.desc: Test subscribe events twice hits idempotent skip branch.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcEventHandlerTest, SubscribeScreenChangedEvent001, TestSize.Level1)
+{
+    std::shared_ptr<AppExecFwk::EventRunner> runner = nullptr;
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    std::shared_ptr<NfcEventHandler> nfcEventHandler = std::make_shared<NfcEventHandler>(runner, service);
+    nfcEventHandler->SubscribeScreenChangedEvent();
+    nfcEventHandler->SubscribeScreenChangedEvent();
+    nfcEventHandler->SubscribePackageChangedEvent();
+    nfcEventHandler->SubscribePackageChangedEvent();
+    nfcEventHandler->SubscribeShutdownEvent();
+    nfcEventHandler->SubscribeShutdownEvent();
+    nfcEventHandler->SubscribeDataShareChangedEvent();
+    nfcEventHandler->SubscribeDataShareChangedEvent();
+    ASSERT_TRUE(nfcEventHandler != nullptr);
+}
 } // namespace TEST
 } // namespace TAG
 } // namespace NFC

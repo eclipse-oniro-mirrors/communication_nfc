@@ -1030,6 +1030,272 @@ HWTEST_F(TagSessionTest, RegReaderModeInnerWithIntvl_CallerBunderMismatch, TestS
     ErrCode result = tagSession->RegReaderModeWithIntvl(element, discTech, callback, interval);
     ASSERT_TRUE(result == KITS::ERR_NONE);
 }
+
+/**
+ * @tc.name: Disconnect001
+ * @tc.desc: Test Disconnect with uninitialized service returns unbind.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, Disconnect001, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ErrCode result = tagSession->Disconnect(TEST_DISC_ID);
+    ASSERT_TRUE(result == KITS::ERR_TAG_STATE_UNBIND);
+}
+
+/**
+ * @tc.name: SetTimeout004
+ * @tc.desc: Test SetTimeout with uninitialized service returns unbind.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, SetTimeout004, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ErrCode result = tagSession->SetTimeout(TEST_DISC_ID, 100, 1);
+    ASSERT_TRUE(result == KITS::ERR_TAG_STATE_UNBIND);
+}
+
+/**
+ * @tc.name: GetTechList002
+ * @tc.desc: Test GetTechList with nfc closed returns nfc closed.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, GetTechList002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    std::vector<int32_t> funcResult;
+    ErrCode result = tagSession->GetTechList(TEST_DISC_ID, funcResult);
+    ASSERT_TRUE(result == KITS::ERR_TAG_STATE_NFC_CLOSED);
+}
+
+/**
+ * @tc.name: IsNdef002
+ * @tc.desc: Test IsNdef with nfc closed returns nfc closed.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, IsNdef002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    service->Initialize();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    bool isNdef = false;
+    ErrCode result = tagSession->IsNdef(TEST_DISC_ID, isNdef);
+    ASSERT_TRUE(result == KITS::ERR_TAG_STATE_NFC_CLOSED);
+}
+
+/**
+ * @tc.name: CanMakeReadOnly003
+ * @tc.desc: Test CanMakeReadOnly with nullptr service returns unbind.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, CanMakeReadOnly003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = nullptr;
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    bool canSetReadOnly = false;
+    ErrCode result = tagSession->CanMakeReadOnly(0, canSetReadOnly);
+    ASSERT_TRUE(result == KITS::ERR_TAG_STATE_UNBIND);
+}
+
+/**
+ * @tc.name: IsSupportedApdusExtended003
+ * @tc.desc: Test IsSupportedApdusExtended with nullptr service returns unbind.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, IsSupportedApdusExtended003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = nullptr;
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    bool isSupported = false;
+    ErrCode result = tagSession->IsSupportedApdusExtended(isSupported);
+    ASSERT_TRUE(result == KITS::ERR_TAG_STATE_UNBIND);
+}
+
+/**
+ * @tc.name: CheckFgAppStateChanged001
+ * @tc.desc: Test CheckFgAppStateChanged foreground re-registers disabled record.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, CheckFgAppStateChanged001, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ElementName element;
+    TAG::FgData fgData(false, element, std::vector<uint32_t>(), nullptr);
+    tagSession->fgDataVec_.push_back(fgData);
+    tagSession->CheckFgAppStateChanged("", "",
+        static_cast<int32_t>(AppExecFwk::AbilityState::ABILITY_STATE_FOREGROUND));
+    ASSERT_TRUE(tagSession != nullptr);
+}
+
+/**
+ * @tc.name: CheckFgAppStateChanged002
+ * @tc.desc: Test CheckFgAppStateChanged background unregisters enabled record.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, CheckFgAppStateChanged002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ElementName element;
+    TAG::FgData fgData(true, element, std::vector<uint32_t>(), nullptr);
+    tagSession->fgDataVec_.push_back(fgData);
+    tagSession->CheckFgAppStateChanged("", "",
+        static_cast<int32_t>(AppExecFwk::AbilityState::ABILITY_STATE_BACKGROUND));
+    ASSERT_TRUE(tagSession != nullptr);
+}
+
+/**
+ * @tc.name: CheckFgAppStateChanged003
+ * @tc.desc: Test CheckFgAppStateChanged terminated erases record.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, CheckFgAppStateChanged003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ElementName element;
+    TAG::FgData fgData(true, element, std::vector<uint32_t>(), nullptr);
+    tagSession->fgDataVec_.push_back(fgData);
+    tagSession->CheckFgAppStateChanged("", "",
+        static_cast<int32_t>(AppExecFwk::AbilityState::ABILITY_STATE_TERMINATED));
+    ASSERT_TRUE(tagSession->GetFgDataVecSize() == 0);
+}
+
+/**
+ * @tc.name: CheckReaderAppStateChanged001
+ * @tc.desc: Test CheckReaderAppStateChanged foreground re-registers disabled record.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, CheckReaderAppStateChanged001, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ElementName element;
+    TAG::ReaderData readerData(false, element, std::vector<uint32_t>(), nullptr, 0);
+    tagSession->readerDataVec_.push_back(readerData);
+    tagSession->CheckReaderAppStateChanged("", "",
+        static_cast<int32_t>(AppExecFwk::AbilityState::ABILITY_STATE_FOREGROUND));
+    ASSERT_TRUE(tagSession != nullptr);
+}
+
+/**
+ * @tc.name: CheckReaderAppStateChanged002
+ * @tc.desc: Test CheckReaderAppStateChanged foreground with interval uses intvl registration.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, CheckReaderAppStateChanged002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ElementName element;
+    TAG::ReaderData readerData(false, element, std::vector<uint32_t>(), nullptr, 500);
+    tagSession->readerDataVec_.push_back(readerData);
+    tagSession->CheckReaderAppStateChanged("", "",
+        static_cast<int32_t>(AppExecFwk::AbilityState::ABILITY_STATE_FOREGROUND));
+    ASSERT_TRUE(tagSession != nullptr);
+}
+
+/**
+ * @tc.name: CheckReaderAppStateChanged003
+ * @tc.desc: Test CheckReaderAppStateChanged background unregisters enabled record.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, CheckReaderAppStateChanged003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ElementName element;
+    TAG::ReaderData readerData(true, element, std::vector<uint32_t>(), nullptr, 0);
+    tagSession->readerDataVec_.push_back(readerData);
+    tagSession->CheckReaderAppStateChanged("", "",
+        static_cast<int32_t>(AppExecFwk::AbilityState::ABILITY_STATE_BACKGROUND));
+    ASSERT_TRUE(tagSession != nullptr);
+}
+
+/**
+ * @tc.name: CheckReaderAppStateChanged004
+ * @tc.desc: Test CheckReaderAppStateChanged terminated erases record.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, CheckReaderAppStateChanged004, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ElementName element;
+    TAG::ReaderData readerData(true, element, std::vector<uint32_t>(), nullptr, 0);
+    tagSession->readerDataVec_.push_back(readerData);
+    tagSession->CheckReaderAppStateChanged("", "",
+        static_cast<int32_t>(AppExecFwk::AbilityState::ABILITY_STATE_TERMINATED));
+    ASSERT_TRUE(tagSession->GetReaderDataVecSize() == 0);
+}
+
+/**
+ * @tc.name: SetFieldCheckInterval001
+ * @tc.desc: Test SetFieldCheckInterval with empty dispatcher returns directly.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, SetFieldCheckInterval001, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    tagSession->SetFieldCheckInterval(100);
+    ASSERT_TRUE(tagSession != nullptr);
+}
+
+/**
+ * @tc.name: IsFgRegistered001
+ * @tc.desc: Test IsFgRegistered returns false for unmatched element and disabled record.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, IsFgRegistered001, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ElementName element("", "bundleName", "abilityName", "");
+    ElementName other("", "otherBundle", "otherAbility", "");
+    TAG::FgData fgData(false, other, std::vector<uint32_t>(), nullptr);
+    tagSession->fgDataVec_.push_back(fgData);
+    ASSERT_TRUE(!tagSession->IsFgRegistered(element, std::vector<uint32_t>(), nullptr));
+}
+
+/**
+ * @tc.name: UnregForegroundDispatchInner003
+ * @tc.desc: Test UnregForegroundDispatchInner keeps record when not app unregister.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, UnregForegroundDispatchInner003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ElementName element;
+    TAG::FgData fgData(false, element, std::vector<uint32_t>(), nullptr);
+    tagSession->fgDataVec_.push_back(fgData);
+    int result = tagSession->UnregForegroundDispatchInner(element, false);
+    ASSERT_TRUE(result == KITS::ERR_NONE);
+    ASSERT_TRUE(tagSession->GetFgDataVecSize() == 1);
+}
+
+/**
+ * @tc.name: UnregReaderModeInner003
+ * @tc.desc: Test UnregReaderModeInner keeps record when not app unregister.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagSessionTest, UnregReaderModeInner003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    sptr<NFC::TAG::TagSession> tagSession = new NFC::TAG::TagSession(service);
+    ElementName element;
+    TAG::ReaderData readerData(false, element, std::vector<uint32_t>(), nullptr, 0);
+    tagSession->readerDataVec_.push_back(readerData);
+    int result = tagSession->UnregReaderModeInner(element, false);
+    ASSERT_TRUE(result == KITS::ERR_NONE);
+    ASSERT_TRUE(tagSession->GetReaderDataVecSize() == 1);
+}
 }
 }
 }

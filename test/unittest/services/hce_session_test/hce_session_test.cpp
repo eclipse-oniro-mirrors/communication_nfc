@@ -459,6 +459,62 @@ HWTEST_F(HceSessionTest, CallbackExit001, TestSize.Level1)
     int32_t ret = hceSession->CallbackExit(code, result);
     ASSERT_TRUE(ret == 0);
 }
+
+/**
+ * @tc.name: RemoveHceDeathRecipient001
+ * @tc.desc: Test RemoveHceDeathRecipient returns directly when callback is null.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HceSessionTest, RemoveHceDeathRecipient001, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    std::shared_ptr<HCE::HceSession> hceSession = std::make_shared<HCE::HceSession>(service);
+    sptr<IRemoteObject> other = new HceCmdCallbackStub();
+    hceSession->RemoveHceDeathRecipient(wptr<IRemoteObject>(other));
+    ASSERT_TRUE(hceSession->hceCmdCallback_ == nullptr);
+}
+
+/**
+ * @tc.name: RemoveHceDeathRecipient002
+ * @tc.desc: Test RemoveHceDeathRecipient clears callback when remote matches.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HceSessionTest, RemoveHceDeathRecipient002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    std::shared_ptr<HCE::HceSession> hceSession = std::make_shared<HCE::HceSession>(service);
+    sptr<KITS::HceCmdCallbackStub> callback = new HceCmdCallbackStub();
+    hceSession->hceCmdCallback_ = callback;
+    hceSession->RemoveHceDeathRecipient(wptr<IRemoteObject>(callback->AsObject()));
+    ASSERT_TRUE(hceSession->hceCmdCallback_ == nullptr);
+}
+
+/**
+ * @tc.name: RemoveHceDeathRecipient003
+ * @tc.desc: Test RemoveHceDeathRecipient keeps callback when remote not match.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HceSessionTest, RemoveHceDeathRecipient003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
+    std::shared_ptr<HCE::HceSession> hceSession = std::make_shared<HCE::HceSession>(service);
+    sptr<KITS::HceCmdCallbackStub> callback = new HceCmdCallbackStub();
+    hceSession->hceCmdCallback_ = callback;
+    sptr<IRemoteObject> other = new HceCmdCallbackStub();
+    hceSession->RemoveHceDeathRecipient(wptr<IRemoteObject>(other));
+    ASSERT_TRUE(hceSession->hceCmdCallback_ != nullptr);
+}
+
+/**
+ * @tc.name: IsSystemSA001
+ * @tc.desc: Test IsSystemSA returns true for native token in test process.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HceSessionTest, IsSystemSA001, TestSize.Level1)
+{
+    bool ret = NFC::HCE::IsSystemSA();
+    ASSERT_TRUE(ret);
+}
 }
 }
 }
