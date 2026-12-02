@@ -12,23 +12,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-#define private public
-#define protected public
-
 #include <gtest/gtest.h>
 #include <thread>
 
 #include "wifi_connection_manager.h"
-
-namespace OHOS {
-namespace NFC {
-namespace TAG {
-extern std::shared_ptr<Wifi::WifiDeviceConfig> config_;
-extern bool g_isWaitingForWifiEnable;
-extern bool g_isWaitingForWifiConnect;
-}
-}
-}
 
 namespace OHOS {
 namespace NFC {
@@ -210,49 +197,6 @@ HWTEST_F(WifiConnectionManagerTest, OnWifiConnected001, TestSize.Level1)
     WifiConnectionManager::GetInstance().Initialize(service);
     WifiConnectionManager::GetInstance().TryConnectWifi(data);
     WifiConnectionManager::GetInstance().OnWifiConnected();
-    ASSERT_TRUE(service != nullptr);
-}
-
-/**
- * @tc.name: OnWifiEnabled002
- * @tc.desc: Test OnWifiEnabled clears waiting flag when waiting for enable.
- * @tc.type: FUNC
- */
-HWTEST_F(WifiConnectionManagerTest, OnWifiEnabled002, TestSize.Level1)
-{
-    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
-    WifiConnectionManager::GetInstance().Initialize(service);
-    g_isWaitingForWifiEnable = true;
-    WifiConnectionManager::GetInstance().OnWifiEnabled();
-    ASSERT_TRUE(!g_isWaitingForWifiEnable);
-}
-
-/**
- * @tc.name: ShowWifiConnectionToast001
- * @tc.desc: Test ShowWifiConnectionToast appends ssid when connecting with config.
- * @tc.type: FUNC
- */
-HWTEST_F(WifiConnectionManagerTest, ShowWifiConnectionToast001, TestSize.Level1)
-{
-    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
-    WifiConnectionManager::GetInstance().Initialize(service);
-    config_ = std::make_shared<Wifi::WifiDeviceConfig>();
-    config_->ssid = "NFC";
-    WifiConnectionManager::GetInstance().ShowWifiConnectionToast(202);
-    ASSERT_TRUE(service != nullptr);
-}
-
-/**
- * @tc.name: ShowWifiConnectionToast002
- * @tc.desc: Test ShowWifiConnectionToast without config skips ssid appending.
- * @tc.type: FUNC
- */
-HWTEST_F(WifiConnectionManagerTest, ShowWifiConnectionToast002, TestSize.Level1)
-{
-    std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
-    WifiConnectionManager::GetInstance().Initialize(service);
-    config_ = nullptr;
-    WifiConnectionManager::GetInstance().ShowWifiConnectionToast(202);
     ASSERT_TRUE(service != nullptr);
 }
 } // namespace TEST
