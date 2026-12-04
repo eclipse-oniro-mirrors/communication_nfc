@@ -452,14 +452,20 @@ ohos_unittest("nci_adapter_test") {
   cflags_cc = [ "-DNXP_EXTNS=TRUE" ]
 
   sources = [
+    "nci_adapter_test/extns_test.cpp",
     "nci_adapter_test/nci_ce_impl_default_test.cpp",
     "nci_adapter_test/nci_nfcc_impl_default_test.cpp",
+    "nci_adapter_test/nci_native_adapter_default_test.cpp",
     "nci_adapter_test/nci_native_selector_test.cpp",
     "nci_adapter_test/nci_tag_impl_default_test.cpp",
     "nci_adapter_test/nfcc_nci_adapter_test.cpp",
+    "nci_adapter_test/routing_manager_test.cpp",
     "nci_adapter_test/synchronize_event_test.cpp",
     "nci_adapter_test/tag_host_test.cpp",
     "nci_adapter_test/tag_native_impl_test.cpp",
+    "nci_adapter_test/tag_nci_adapter_common_test.cpp",
+    "nci_adapter_test/tag_nci_adapter_ntf_test.cpp",
+    "nci_adapter_test/tag_nci_adapter_rw_test.cpp",
     "nci_adapter_test/tag_nci_adapter_test.cpp",
   ]
 

@@ -162,6 +162,19 @@ HWTEST_F(TagNativeImplTest, OnTagLost001, TestSize.Level1)
 }
 
 /**
+ * @tc.name: OnTagLost002
+ * @tc.desc: Test TagNativeImpl OnTagLost with nullptr listener.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagNativeImplTest, OnTagLost002, TestSize.Level1)
+{
+    NCI::TagNativeImpl::GetInstance().SetTagListener(nullptr);
+    NCI::TagNativeImpl::GetInstance().OnTagLost(98);
+    std::weak_ptr<NCI::TagHost> tagHostStored = NCI::TagNativeImpl::GetInstance().GetTag(98);
+    ASSERT_TRUE(tagHostStored.lock() == nullptr);
+}
+
+/**
  * @tc.name: CanMakeReadOnly001
  * @tc.desc: Test TagNativeImpl CanMakeReadOnly with type 1 and type 2.
  * @tc.type: FUNC

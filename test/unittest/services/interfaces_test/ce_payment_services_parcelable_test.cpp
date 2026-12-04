@@ -110,6 +110,27 @@ HWTEST_F(CePaymentServicesParcelableTest, Unmarshalling002, TestSize.Level1)
         KITS::CePaymentServicesParcelable::Unmarshalling(parcel);
     ASSERT_TRUE(cePaymentServicesParcelable == nullptr);
 }
+
+/**
+ * @tc.name: Unmarshalling003
+ * @tc.desc: Test CePaymentServicesParcelable Unmarshalling with one valid ability.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CePaymentServicesParcelableTest, Unmarshalling003, TestSize.Level1)
+{
+    MessageParcel parcel;
+    parcel.WriteUint32(1);
+    AppExecFwk::AbilityInfo abilityInfo;
+    abilityInfo.bundleName = "com.example.test";
+    ASSERT_TRUE(abilityInfo.Marshalling(parcel) == true);
+    KITS::CePaymentServicesParcelable *cePaymentServicesParcelable =
+        KITS::CePaymentServicesParcelable::Unmarshalling(parcel);
+    ASSERT_TRUE(cePaymentServicesParcelable != nullptr);
+    ASSERT_TRUE(cePaymentServicesParcelable->paymentAbilityInfos.size() == 1);
+    ASSERT_TRUE(cePaymentServicesParcelable->paymentAbilityInfos[0].bundleName == "com.example.test");
+    delete cePaymentServicesParcelable;
+    cePaymentServicesParcelable = nullptr;
+}
 }
 }
 }

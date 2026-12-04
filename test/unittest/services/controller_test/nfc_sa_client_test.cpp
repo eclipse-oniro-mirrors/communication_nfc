@@ -67,6 +67,18 @@ HWTEST_F(NfcSaClientTest, GetInstance001, TestSize.Level1)
 }
 
 /**
+ * @tc.name: CheckNfcSystemAbility001
+ * @tc.desc: Test NfcSaClient CheckNfcSystemAbility consistency with LoadNfcSa.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcSaClientTest, CheckNfcSystemAbility001, TestSize.Level1)
+{
+    sptr<IRemoteObject> remoteObject = NfcSaClient::GetInstance().LoadNfcSa(KITS::NFC_MANAGER_SYS_ABILITY_ID);
+    bool check = NfcSaClient::GetInstance().CheckNfcSystemAbility();
+    ASSERT_TRUE(check == (remoteObject != nullptr));
+}
+
+/**
  * @tc.name: LoadNfcSa001
  * @tc.desc: Test NfcSaClient LoadNfcSa with invalid system ability id.
  * @tc.type: FUNC

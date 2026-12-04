@@ -187,6 +187,146 @@ HWTEST_F(NciTagImplDefaultTest, GetTagUid002, TestSize.Level1)
     NCI::TagNativeImpl::GetInstance().OnTagLost(54);
     ASSERT_TRUE(tagListener->lost_ == true);
 }
+
+/**
+ * @tc.name: GetConnectedTech002
+ * @tc.desc: Test NciTagImplDefault GetConnectedTech with registered tag.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NciTagImplDefaultTest, GetConnectedTech002, TestSize.Level1)
+{
+    std::shared_ptr<TestNciTagListener> tagListener = std::make_shared<TestNciTagListener>();
+    NCI::TagNativeImpl::GetInstance().SetTagListener(tagListener);
+    std::shared_ptr<NCI::TagHost> tagHost = CreateTagHost();
+    NCI::TagNativeImpl::GetInstance().OnTagDiscovered(53, tagHost);
+    NCI::NciTagImplDefault nciTagImplDefault;
+    uint32_t connectedTech = nciTagImplDefault.GetConnectedTech(53);
+    ASSERT_TRUE(connectedTech == static_cast<uint32_t>(tagHost->GetConnectedTech()));
+    NCI::TagNativeImpl::GetInstance().OnTagLost(53);
+}
+
+/**
+ * @tc.name: GetTechExtrasData002
+ * @tc.desc: Test NciTagImplDefault GetTechExtrasData with registered tag.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NciTagImplDefaultTest, GetTechExtrasData002, TestSize.Level1)
+{
+    std::shared_ptr<TestNciTagListener> tagListener = std::make_shared<TestNciTagListener>();
+    NCI::TagNativeImpl::GetInstance().SetTagListener(tagListener);
+    std::shared_ptr<NCI::TagHost> tagHost = CreateTagHost();
+    NCI::TagNativeImpl::GetInstance().OnTagDiscovered(52, tagHost);
+    NCI::NciTagImplDefault nciTagImplDefault;
+    std::vector<AppExecFwk::PacMap> techExtrasData = nciTagImplDefault.GetTechExtrasData(52);
+    ASSERT_TRUE(techExtrasData.size() == tagHost->GetTechExtrasData().size());
+    NCI::TagNativeImpl::GetInstance().OnTagLost(52);
+}
+
+/**
+ * @tc.name: ConnectDisconnect001
+ * @tc.desc: Test NciTagImplDefault Connect and Disconnect with registered tag.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NciTagImplDefaultTest, ConnectDisconnect001, TestSize.Level1)
+{
+    std::shared_ptr<TestNciTagListener> tagListener = std::make_shared<TestNciTagListener>();
+    NCI::TagNativeImpl::GetInstance().SetTagListener(tagListener);
+    std::shared_ptr<NCI::TagHost> tagHost = CreateTagHost();
+    NCI::TagNativeImpl::GetInstance().OnTagDiscovered(51, tagHost);
+    NCI::NciTagImplDefault nciTagImplDefault;
+    bool connect = nciTagImplDefault.Connect(51, static_cast<uint32_t>(KITS::TagTechnology::NFC_A_TECH));
+    ASSERT_TRUE(connect == false);
+    bool disconnect = nciTagImplDefault.Disconnect(51);
+    ASSERT_TRUE(disconnect == true);
+    NCI::TagNativeImpl::GetInstance().OnTagLost(51);
+}
+
+/**
+ * @tc.name: ReconnectTransceive001
+ * @tc.desc: Test NciTagImplDefault Reconnect and Transceive with registered tag.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NciTagImplDefaultTest, ReconnectTransceive001, TestSize.Level1)
+{
+    std::shared_ptr<TestNciTagListener> tagListener = std::make_shared<TestNciTagListener>();
+    NCI::TagNativeImpl::GetInstance().SetTagListener(tagListener);
+    std::shared_ptr<NCI::TagHost> tagHost = CreateTagHost();
+    NCI::TagNativeImpl::GetInstance().OnTagDiscovered(50, tagHost);
+    NCI::NciTagImplDefault nciTagImplDefault;
+    bool reconnect = nciTagImplDefault.Reconnect(50);
+    ASSERT_TRUE(reconnect == true);
+    std::string command = "9060000000";
+    std::string response = "";
+    nciTagImplDefault.Transceive(50, command, response);
+    ASSERT_TRUE(response == "");
+    NCI::TagNativeImpl::GetInstance().OnTagLost(50);
+}
+
+/**
+ * @tc.name: NdefMethods001
+ * @tc.desc: Test NciTagImplDefault ndef methods with registered non-ndef tag.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NciTagImplDefaultTest, NdefMethods001, TestSize.Level1)
+{
+    std::shared_ptr<TestNciTagListener> tagListener = std::make_shared<TestNciTagListener>();
+    NCI::TagNativeImpl::GetInstance().SetTagListener(tagListener);
+    std::shared_ptr<NCI::TagHost> tagHost = CreateTagHost();
+    NCI::TagNativeImpl::GetInstance().OnTagDiscovered(49, tagHost);
+    NCI::NciTagImplDefault nciTagImplDefault;
+    ASSERT_TRUE(nciTagImplDefault.ReadNdef(49) == "");
+    nciTagImplDefault.FindNdefTech(49);
+    ASSERT_TRUE(nciTagImplDefault.FindNdefTech(49) == "");
+    std::string command = "00A40400";
+    ASSERT_TRUE(nciTagImplDefault.WriteNdef(49, command) == false);
+    ASSERT_TRUE(nciTagImplDefault.FormatNdef(49, "") == false);
+    ASSERT_TRUE(nciTagImplDefault.SetNdefReadOnly(49) == false);
+    std::vector<int> ndefInfo;
+    ASSERT_TRUE(nciTagImplDefault.DetectNdefInfo(49, ndefInfo) == false);
+    NCI::TagNativeImpl::GetInstance().OnTagLost(49);
+}
+
+/**
+ * @tc.name: FieldChecking001
+ * @tc.desc: Test NciTagImplDefault field checking methods with registered tag.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NciTagImplDefaultTest, FieldChecking001, TestSize.Level1)
+{
+    std::shared_ptr<TestNciTagListener> tagListener = std::make_shared<TestNciTagListener>();
+    NCI::TagNativeImpl::GetInstance().SetTagListener(tagListener);
+    std::shared_ptr<NCI::TagHost> tagHost = CreateTagHost();
+    NCI::TagNativeImpl::GetInstance().OnTagDiscovered(48, tagHost);
+    NCI::NciTagImplDefault nciTagImplDefault;
+    bool isTagFieldOn = nciTagImplDefault.IsTagFieldOn(48);
+    ASSERT_TRUE(isTagFieldOn == false);
+    nciTagImplDefault.StartFieldOnChecking(48, 100);
+    nciTagImplDefault.StopFieldChecking();
+    ASSERT_TRUE(NCI::TagNativeImpl::GetInstance().GetTag(48).lock() != nullptr);
+    NCI::TagNativeImpl::GetInstance().OnTagLost(48);
+}
+
+/**
+ * @tc.name: Timeout001
+ * @tc.desc: Test NciTagImplDefault timeout methods with registered tag.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NciTagImplDefaultTest, Timeout001, TestSize.Level1)
+{
+    std::shared_ptr<TestNciTagListener> tagListener = std::make_shared<TestNciTagListener>();
+    NCI::TagNativeImpl::GetInstance().SetTagListener(tagListener);
+    std::shared_ptr<NCI::TagHost> tagHost = CreateTagHost();
+    NCI::TagNativeImpl::GetInstance().OnTagDiscovered(47, tagHost);
+    NCI::NciTagImplDefault nciTagImplDefault;
+    uint32_t technology = static_cast<uint32_t>(KITS::TagTechnology::NFC_A_TECH);
+    nciTagImplDefault.SetTimeout(47, 1000, technology);
+    uint32_t timeout = 0;
+    nciTagImplDefault.GetTimeout(47, timeout, technology);
+    ASSERT_TRUE(timeout == tagHost->GetTimeout(technology));
+    nciTagImplDefault.ResetTimeout(47);
+    ASSERT_TRUE(NCI::TagNativeImpl::GetInstance().GetTag(47).lock() != nullptr);
+    NCI::TagNativeImpl::GetInstance().OnTagLost(47);
+}
 }
 }
 }
