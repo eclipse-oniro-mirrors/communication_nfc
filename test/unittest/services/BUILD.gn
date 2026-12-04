@@ -26,6 +26,7 @@ config("nfc_service_unit_test_config") {
     "$NFC_DIR/services/src/nci_adapter/nci_native_default/include",
     "$NFC_DIR/services/src",
     "$NFC_DIR/services/src/external_deps",
+    "$NFC_DIR/services/src/notification",
     "$NFC_DIR/services/src/tag",
     "$NFC_DIR/test/unittest/mock",
   ]
@@ -82,14 +83,24 @@ ohos_unittest("controller_test") {
   sources = [
     "controller_test/app_data_parser_test.cpp",
     "controller_test/external_deps_proxy_test.cpp",
+    "controller_test/ndef_msg_callback_proxy_test.cpp",
     "controller_test/ndef_msg_callback_stub_test.cpp",
     "controller_test/nfc_ability_connection_callback_test.cpp",
+    "controller_test/nfc_controller_callback_proxy_test.cpp",
     "controller_test/nfc_controller_callback_stub_test.cpp",
     "controller_test/nfc_controller_death_recipient_test.cpp",
     "controller_test/nfc_controller_impl_test.cpp",
     "controller_test/nfc_controller_test.cpp",
+    "controller_test/nfc_data_share_impl_test.cpp",
+    "controller_test/nfc_event_publisher_test.cpp",
+    "controller_test/nfc_hisysevent_test.cpp",
+    "controller_test/nfc_notification_publisher_test.cpp",
+    "controller_test/nfc_param_util_test.cpp",
     "controller_test/nfc_preferences_test.cpp",
+    "controller_test/nfc_sa_client_test.cpp",
+    "controller_test/on_card_emulation_notify_cb_proxy_test.cpp",
     "controller_test/on_card_emulation_notify_cb_stub_test.cpp",
+    "controller_test/query_app_info_callback_proxy_test.cpp",
     "controller_test/query_app_info_callback_stub_test.cpp",
     "controller_test/reader_mode_callback_stub_test.cpp",
     "controller_test/tag_ability_dispatcher_test.cpp",
@@ -176,7 +187,11 @@ ohos_unittest("hce_session_test") {
   }
   module_out_path = unit_module_out_path
 
-  sources = [ "hce_session_test/hce_session_test.cpp" ]
+  sources = [
+    "hce_session_test/hce_cmd_callback_proxy_test.cpp",
+    "hce_session_test/hce_cmd_death_recipient_test.cpp",
+    "hce_session_test/hce_session_test.cpp",
+  ]
 
   configs = [ ":nfc_service_unit_test_config" ]
 
@@ -269,6 +284,7 @@ ohos_unittest("tags_test") {
   module_out_path = unit_module_out_path
 
   sources = [
+    "tags_test/barcode_tag_test.cpp",
     "tags_test/basic_tag_session_test.cpp",
     "tags_test/foreground_callback_stub_test.cpp",
     "tags_test/iso15693_tag_test.cpp",
@@ -314,6 +330,74 @@ ohos_unittest("public_test") {
   subsystem_name = "communication"
 }
 
+ohos_unittest("sa_manager_test") {
+  module_out_path = unit_module_out_path
+
+  sources = [ "sa_manager_test/nfc_sa_manager_test.cpp" ]
+
+  configs = [ ":nfc_service_unit_test_config" ]
+
+  deps = unit_test_deps
+
+  external_deps = unit_test_external_deps
+
+  part_name = "nfc"
+  subsystem_name = "communication"
+}
+
+ohos_unittest("routing_manager_test") {
+  module_out_path = unit_module_out_path
+
+  sources = [ "routing_manager_test/nfc_routing_manager_test.cpp" ]
+
+  configs = [ ":nfc_service_unit_test_config" ]
+
+  deps = unit_test_deps
+
+  external_deps = unit_test_external_deps
+
+  part_name = "nfc"
+  subsystem_name = "communication"
+}
+
+ohos_unittest("app_state_observer_test") {
+  module_out_path = unit_module_out_path
+
+  sources = [ "app_state_observer_test/app_state_observer_test.cpp" ]
+
+  configs = [ ":nfc_service_unit_test_config" ]
+
+  deps = unit_test_deps
+
+  external_deps = unit_test_external_deps
+
+  part_name = "nfc"
+  subsystem_name = "communication"
+}
+
+ohos_unittest("nfc_notification_test") {
+  module_out_path = unit_module_out_path
+
+  sources = [ "nfc_notification_test/nfc_notification_test.cpp" ]
+
+  configs = [ ":nfc_service_unit_test_config" ]
+
+  deps = unit_test_deps
+  deps += [ "$NFC_DIR/services/src/notification:nfc_notification" ]
+
+  external_deps = unit_test_external_deps
+  external_deps += [
+    "ability_runtime:wantagent_innerkits",
+    "cJSON:cjson",
+    "distributed_notification_service:ans_innerkits",
+    "i18n:intl_util",
+    "image_framework:image_native",
+  ]
+
+  part_name = "nfc"
+  subsystem_name = "communication"
+}
+
 ohos_unittest("services_test") {
   module_out_path = unit_module_out_path
 
@@ -343,7 +427,9 @@ ohos_unittest("services_tags_test") {
 
   sources = [
     "services_tags_test/bt_connection_manager_test.cpp",
+    "services_tags_test/foreground_callback_proxy_test.cpp",
     "services_tags_test/nfc_service_tdd.cpp",
+    "services_tags_test/reader_mode_callback_proxy_test.cpp",
     "services_tags_test/tag_dispatcher_test.cpp",
     "services_tags_test/tag_session_stub_test.cpp",
     "services_tags_test/tag_session_test.cpp",
@@ -366,8 +452,14 @@ ohos_unittest("nci_adapter_test") {
   cflags_cc = [ "-DNXP_EXTNS=TRUE" ]
 
   sources = [
+    "nci_adapter_test/nci_ce_impl_default_test.cpp",
+    "nci_adapter_test/nci_nfcc_impl_default_test.cpp",
+    "nci_adapter_test/nci_native_selector_test.cpp",
+    "nci_adapter_test/nci_tag_impl_default_test.cpp",
     "nci_adapter_test/nfcc_nci_adapter_test.cpp",
+    "nci_adapter_test/synchronize_event_test.cpp",
     "nci_adapter_test/tag_host_test.cpp",
+    "nci_adapter_test/tag_native_impl_test.cpp",
     "nci_adapter_test/tag_nci_adapter_test.cpp",
   ]
 
@@ -388,7 +480,12 @@ ohos_unittest("interfaces_test") {
   configs = [ ":nfc_service_unit_test_config" ]
   cflags_cc = [ "-DNXP_EXTNS=TRUE" ]
 
-  sources = [ "interfaces_test/nfc_sdk_common_test.cpp" ]
+  sources = [
+    "interfaces_test/ce_payment_services_parcelable_test.cpp",
+    "interfaces_test/nfc_basic_proxy_test.cpp",
+    "interfaces_test/nfc_sdk_common_test.cpp",
+    "interfaces_test/start_hce_info_parcelable_test.cpp",
+  ]
 
   deps = unit_test_deps
 
@@ -401,6 +498,7 @@ ohos_unittest("interfaces_test") {
 group("nfc_service_unittest") {
   testonly = true
   deps = [
+    ":app_state_observer_test",
     ":cardemulation_test",
     ":ce_service_test",
     ":controller_test",
@@ -410,10 +508,13 @@ group("nfc_service_unittest") {
     ":host_card_emulation_manager_test",
     ":interfaces_test",
     ":isodep_card_handler_test",
+    ":nfc_notification_test",
     ":nci_ce_proxy_test",
     ":nci_nfcc_proxy_test",
     ":nci_tag_proxy_test",
     ":public_test",
+    ":routing_manager_test",
+    ":sa_manager_test",
     ":services_tags_test",
     ":services_test",
     ":tags_test",

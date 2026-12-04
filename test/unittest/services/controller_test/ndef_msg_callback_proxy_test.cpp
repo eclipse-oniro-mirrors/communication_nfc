@@ -1,0 +1,91 @@
+/*
+ * Copyright (c) 2026 Huawei Device Co., Ltd.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+#include <gtest/gtest.h>
+#include <thread>
+
+#include "indef_msg_callback.h"
+#include "ndef_msg_callback_proxy.h"
+
+namespace OHOS {
+namespace NFC {
+namespace TEST {
+using namespace testing::ext;
+using namespace OHOS::NFC;
+class NdefMsgCallbackProxyTest : public testing::Test {
+public:
+    static void SetUpTestCase();
+    static void TearDownTestCase();
+    void SetUp();
+    void TearDown();
+};
+
+void NdefMsgCallbackProxyTest::SetUpTestCase()
+{
+    std::cout << " SetUpTestCase NdefMsgCallbackProxyTest." << std::endl;
+}
+
+void NdefMsgCallbackProxyTest::TearDownTestCase()
+{
+    std::cout << " TearDownTestCase NdefMsgCallbackProxyTest." << std::endl;
+}
+
+void NdefMsgCallbackProxyTest::SetUp()
+{
+    std::cout << " SetUp NdefMsgCallbackProxyTest." << std::endl;
+}
+
+void NdefMsgCallbackProxyTest::TearDown()
+{
+    std::cout << " TearDown NdefMsgCallbackProxyTest." << std::endl;
+}
+
+/**
+ * @tc.name: OnNdefMsgDiscovered001
+ * @tc.desc: Test NdefMsgCallbackProxy OnNdefMsgDiscovered send request error.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefMsgCallbackProxyTest, OnNdefMsgDiscovered001, TestSize.Level1)
+{
+    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new (std::nothrow) IRemoteStub<INdefMsgCallback>());
+    NdefMsgCallbackProxy ndefMsgCallbackProxy(remote);
+    std::string tagUid = "04A2B3C4";
+    std::string ndef = "testNdef";
+    std::string payload = "testPayload";
+    int ndefMsgType = 0;
+    KITS::TagInfoParcelable *tagInfo = nullptr;
+    bool ret = ndefMsgCallbackProxy.OnNdefMsgDiscovered(tagUid, ndef, payload, ndefMsgType, tagInfo);
+    ASSERT_TRUE(ret == false);
+}
+
+/**
+ * @tc.name: OnNdefMsgDiscovered002
+ * @tc.desc: Test NdefMsgCallbackProxy OnNdefMsgDiscovered with remote nullptr.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefMsgCallbackProxyTest, OnNdefMsgDiscovered002, TestSize.Level1)
+{
+    sptr<IRemoteObject> remote = nullptr;
+    NdefMsgCallbackProxy ndefMsgCallbackProxy(remote);
+    std::string tagUid = "04A2B3C4";
+    std::string ndef = "testNdef";
+    std::string payload = "testPayload";
+    int ndefMsgType = 0;
+    KITS::TagInfoParcelable *tagInfo = nullptr;
+    bool ret = ndefMsgCallbackProxy.OnNdefMsgDiscovered(tagUid, ndef, payload, ndefMsgType, tagInfo);
+    ASSERT_TRUE(ret == false);
+}
+}
+}
+}
