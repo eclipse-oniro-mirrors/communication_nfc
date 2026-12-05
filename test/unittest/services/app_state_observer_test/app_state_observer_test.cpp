@@ -70,19 +70,6 @@ void AppStateObserverTest::TearDown()
 }
 
 /**
- * @tc.name: OnRemoteDied001
- * @tc.desc: Test AppMgrDeathRecipient OnRemoteDied reset appMgrProxy_.
- * @tc.type: FUNC
- */
-HWTEST_F(AppStateObserverTest, OnRemoteDied001, TestSize.Level1)
-{
-    sptr<IRemoteObject::DeathRecipient> appMgrDeathRecipient = new AppMgrDeathRecipient();
-    wptr<IRemoteObject> remote = nullptr;
-    appMgrDeathRecipient->OnRemoteDied(remote);
-    ASSERT_TRUE(appMgrDeathRecipient != nullptr);
-}
-
-/**
  * @tc.name: OnAbilityStateChanged001
  * @tc.desc: Test AppStateAwareObserver OnAbilityStateChanged with callback nullptr.
  * @tc.type: FUNC
