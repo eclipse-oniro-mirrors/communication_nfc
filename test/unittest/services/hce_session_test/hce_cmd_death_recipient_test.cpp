@@ -21,6 +21,7 @@
 #include "hce_cmd_death_recipient.h"
 #include "hce_session.h"
 #include "indef_msg_callback.h"
+#include "ndef_msg_callback_stub.h"
 
 namespace OHOS {
 namespace NFC {
@@ -77,10 +78,11 @@ HWTEST_F(HceCmdDeathRecipientTest, OnRemoteDied001, TestSize.Level1)
  */
 HWTEST_F(HceCmdDeathRecipientTest, OnRemoteDied002, TestSize.Level1)
 {
-    sptr<HCE::HceSession> hceSession = sptr<HCE::HceSession>(new (std::nothrow) HCE::HceSession());
+    std::shared_ptr<NFC::INfcService> serviceForSession = nullptr;
+        sptr<HCE::HceSession> hceSession = sptr<HCE::HceSession>(new HCE::HceSession(serviceForSession));
     Security::AccessToken::AccessTokenID callerToken = 0;
     HceCmdDeathRecipient hceCmdDeathRecipient(hceSession, callerToken);
-    sptr<IRemoteObject> remoteObj = sptr<INdefMsgCallback>(new (std::nothrow) IRemoteStub<INdefMsgCallback>());
+    sptr<IRemoteObject> remoteObj = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
     wptr<IRemoteObject> remote = remoteObj;
     hceCmdDeathRecipient.OnRemoteDied(remote);
     ASSERT_TRUE(hceCmdDeathRecipient.hceSession_ != nullptr);

@@ -17,6 +17,7 @@
 
 #include <gtest/gtest.h>
 #include <thread>
+#include "nfc_controller_callback_stub.h"
 
 #include "infc_controller_callback.h"
 #include "nfc_controller_callback_proxy.h"
@@ -61,7 +62,7 @@ void NfcControllerCallbackProxyTest::TearDown()
  */
 HWTEST_F(NfcControllerCallbackProxyTest, OnNfcStateChanged001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INfcControllerCallback>(new (std::nothrow) IRemoteStub<INfcControllerCallback>());
+    sptr<IRemoteObject> remote = sptr<INfcControllerCallback>(new NfcControllerCallBackStub());
     NfcControllerCallBackProxy nfcControllerCallBackProxy(remote);
     nfcControllerCallBackProxy.OnNfcStateChanged(KITS::STATE_ON);
     ASSERT_TRUE(nfcControllerCallBackProxy.Remote() == remote);

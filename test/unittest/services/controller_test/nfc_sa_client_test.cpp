@@ -17,6 +17,7 @@
 
 #include <gtest/gtest.h>
 #include <thread>
+#include "ndef_msg_callback_stub.h"
 
 #include "indef_msg_callback.h"
 #include "nfc_sa_client.h"
@@ -121,7 +122,7 @@ HWTEST_F(NfcSaClientTest, InitLoadState001, TestSize.Level1)
 HWTEST_F(NfcSaClientTest, LoadSystemAbilitySuccess001, TestSize.Level1)
 {
     NfcSaClient &instance = NfcSaClient::GetInstance();
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new (std::nothrow) IRemoteStub<INdefMsgCallback>());
+    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
     instance.InitLoadState();
     instance.LoadSystemAbilitySuccess(remote);
     ASSERT_TRUE(instance.loadState_ == true);
@@ -136,7 +137,7 @@ HWTEST_F(NfcSaClientTest, LoadSystemAbilitySuccess001, TestSize.Level1)
 HWTEST_F(NfcSaClientTest, LoadSystemAbilityFail001, TestSize.Level1)
 {
     NfcSaClient &instance = NfcSaClient::GetInstance();
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new (std::nothrow) IRemoteStub<INdefMsgCallback>());
+    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
     instance.LoadSystemAbilitySuccess(remote);
     instance.LoadSystemAbilityFail();
     ASSERT_TRUE(instance.loadState_ == false);
@@ -150,7 +151,7 @@ HWTEST_F(NfcSaClientTest, LoadSystemAbilityFail001, TestSize.Level1)
 HWTEST_F(NfcSaClientTest, WaitLoadStateChange001, TestSize.Level1)
 {
     NfcSaClient &instance = NfcSaClient::GetInstance();
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new (std::nothrow) IRemoteStub<INdefMsgCallback>());
+    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
     instance.InitLoadState();
     instance.LoadSystemAbilitySuccess(remote);
     bool wait = instance.WaitLoadStateChange(KITS::NFC_MANAGER_SYS_ABILITY_ID);
@@ -165,7 +166,7 @@ HWTEST_F(NfcSaClientTest, WaitLoadStateChange001, TestSize.Level1)
 HWTEST_F(NfcSaClientTest, OnLoadSystemAbilitySuccess001, TestSize.Level1)
 {
     NfcSaLoadCallback nfcSaLoadCallback;
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new (std::nothrow) IRemoteStub<INdefMsgCallback>());
+    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
     nfcSaLoadCallback.OnLoadSystemAbilitySuccess(KITS::NFC_MANAGER_SYS_ABILITY_ID, remote);
     ASSERT_TRUE(NfcSaClient::GetInstance().loadState_ == true);
 }

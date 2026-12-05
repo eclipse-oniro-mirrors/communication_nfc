@@ -17,6 +17,7 @@
 
 #include <gtest/gtest.h>
 #include <thread>
+#include "on_card_emulation_notify_cb_stub.h"
 
 #include "ion_card_emulation_notify_cb.h"
 #include "on_card_emulation_notify_cb_proxy.h"
@@ -63,7 +64,7 @@ void OnCardEmulationNotifyCbProxyTest::TearDown()
 HWTEST_F(OnCardEmulationNotifyCbProxyTest, OnCardEmulationNotify001, TestSize.Level1)
 {
     sptr<IRemoteObject> remote =
-        sptr<IOnCardEmulationNotifyCb>(new (std::nothrow) IRemoteStub<IOnCardEmulationNotifyCb>());
+        sptr<IOnCardEmulationNotifyCb>(new OnCardEmulationNotifyCbStub());
     OnCardEmulationNotifyCbProxy onCardEmulationNotifyCbProxy(remote);
     uint32_t eventType = 0;
     std::string apduData = "00A40400";

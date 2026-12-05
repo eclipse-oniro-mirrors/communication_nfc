@@ -14,6 +14,7 @@
  */
 #include <gtest/gtest.h>
 #include <thread>
+#include "ndef_msg_callback_stub.h"
 
 #include "indef_msg_callback.h"
 #include "nfc_sdk_common.h"
@@ -74,7 +75,7 @@ void NdefMsgCallbackProxyTest::TearDown()
  */
 HWTEST_F(NdefMsgCallbackProxyTest, OnNdefMsgDiscovered001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new (std::nothrow) IRemoteStub<INdefMsgCallback>());
+    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
     NdefMsgCallbackProxy ndefMsgCallbackProxy(remote);
     std::string tagUid = "04A2B3C4";
     std::string ndef = "testNdef";
@@ -110,7 +111,7 @@ HWTEST_F(NdefMsgCallbackProxyTest, OnNdefMsgDiscovered002, TestSize.Level1)
  */
 HWTEST_F(NdefMsgCallbackProxyTest, OnNdefMsgDiscovered003, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new (std::nothrow) IRemoteStub<INdefMsgCallback>());
+    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
     NdefMsgCallbackProxy ndefMsgCallbackProxy(remote);
     std::string tagUid = "04A2B3C4";
     std::string ndef = "testNdef";

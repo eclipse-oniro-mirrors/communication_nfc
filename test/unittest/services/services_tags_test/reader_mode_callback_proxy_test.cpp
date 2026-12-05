@@ -17,6 +17,7 @@
 
 #include <gtest/gtest.h>
 #include <thread>
+#include "reader_mode_callback_stub.h"
 
 #include "ireader_mode_callback.h"
 #include "nfc_sdk_common.h"
@@ -81,7 +82,7 @@ void ReaderModeCallbackProxyTest::TearDown()
 HWTEST_F(ReaderModeCallbackProxyTest, OnTagDiscovered001, TestSize.Level1)
 {
     sptr<IRemoteObject> remote =
-        sptr<KITS::IReaderModeCallback>(new (std::nothrow) IRemoteStub<KITS::IReaderModeCallback>());
+        sptr<KITS::IReaderModeCallback>(new ReaderModeCallbackStub());
     TAG::ReaderModeCallbackProxy readerModeCallbackProxy(remote);
     std::shared_ptr<KITS::TagInfoParcelable> tagInfo = CreateTagInfo();
     readerModeCallbackProxy.OnTagDiscovered(tagInfo.get());

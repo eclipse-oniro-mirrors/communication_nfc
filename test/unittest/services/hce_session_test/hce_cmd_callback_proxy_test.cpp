@@ -17,6 +17,7 @@
 
 #include <gtest/gtest.h>
 #include <thread>
+#include "hce_cmd_callback_stub.h"
 
 #include "hce_cmd_callback_proxy.h"
 #include "ihce_cmd_callback.h"
@@ -61,7 +62,7 @@ void HceCmdCallbackProxyTest::TearDown()
  */
 HWTEST_F(HceCmdCallbackProxyTest, OnCeApduData001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<KITS::IHceCmdCallback>(new (std::nothrow) IRemoteStub<KITS::IHceCmdCallback>());
+    sptr<IRemoteObject> remote = sptr<KITS::IHceCmdCallback>(new HceCmdCallbackStub());
     HCE::HceCmdCallbackProxy hceCmdCallbackProxy(remote);
     std::vector<uint8_t> apduData;
     apduData.push_back(0x00);

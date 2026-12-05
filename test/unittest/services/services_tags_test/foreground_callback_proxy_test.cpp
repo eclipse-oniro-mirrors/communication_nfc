@@ -17,6 +17,7 @@
 
 #include <gtest/gtest.h>
 #include <thread>
+#include "foreground_callback_stub.h"
 
 #include "iforeground_callback.h"
 #include "foreground_callback_proxy.h"
@@ -81,7 +82,7 @@ void ForegroundCallbackProxyTest::TearDown()
 HWTEST_F(ForegroundCallbackProxyTest, OnTagDiscovered001, TestSize.Level1)
 {
     sptr<IRemoteObject> remote =
-        sptr<KITS::IForegroundCallback>(new (std::nothrow) IRemoteStub<KITS::IForegroundCallback>());
+        sptr<KITS::IForegroundCallback>(new ForegroundCallbackStub());
     TAG::ForegroundCallbackProxy foregroundCallbackProxy(remote);
     std::shared_ptr<KITS::TagInfoParcelable> tagInfo = CreateTagInfo();
     foregroundCallbackProxy.OnTagDiscovered(tagInfo.get());
