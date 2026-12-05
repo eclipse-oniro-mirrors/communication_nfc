@@ -17,7 +17,7 @@
 
 #include "barcode_tag.h"
 #include "nfc_sdk_common.h"
-#include "tag_info.h"
+#include "taginfo.h"
 
 namespace OHOS {
 namespace NFC {
