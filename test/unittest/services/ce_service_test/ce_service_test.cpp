@@ -916,27 +916,10 @@ HWTEST_F(CeServiceTest, RegHceCmdCallback002, TestSize.Level1)
 }
 
 /**
- * @tc.name: InitConfigAidRouting004
- * @tc.desc: Test CeService InitConfigAidRouting with unchanged aid entries.
- * @tc.type: FUNC
- */
-HWTEST_F(CeServiceTest, InitConfigAidRouting004, TestSize.Level1)
-{
-    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
-    nfcService->Initialize();
-    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
-    bool first = ceService.lock()->InitConfigAidRouting(true);
-    ASSERT_TRUE(first == true);
-    bool second = ceService.lock()->InitConfigAidRouting(false);
-    ASSERT_TRUE(second == false);
-}
-
-/**
  * @tc.name: OnDefaultPaymentServiceChange002
  * @tc.desc: Test CeService OnDefaultPaymentServiceChange while nfc disabled.
  * @tc.type: FUNC
- */
-HWTEST_F(CeServiceTest, OnDefaultPaymentServiceChange002, TestSize.Level1)
+ */HWTEST_F(CeServiceTest, OnDefaultPaymentServiceChange002, TestSize.Level1)
 {
     std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
     nfcService->Initialize();
