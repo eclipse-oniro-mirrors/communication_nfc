@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -81,8 +81,7 @@ void ForegroundCallbackProxyTest::TearDown()
  */
 HWTEST_F(ForegroundCallbackProxyTest, OnTagDiscovered001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote =
-        new ForegroundCallbackStub();
+    sptr<IRemoteObject> remote = new TAG::ForegroundCallbackStub();
     TAG::ForegroundCallbackProxy foregroundCallbackProxy(remote);
     std::shared_ptr<KITS::TagInfoParcelable> tagInfo = CreateTagInfo();
     foregroundCallbackProxy.OnTagDiscovered(tagInfo.get());

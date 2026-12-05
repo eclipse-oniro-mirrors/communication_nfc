@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -63,8 +63,7 @@ void QueryAppInfoCallbackProxyTest::TearDown()
  */
 HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote =
-        new QueryAppInfoCallbackStub();
+    sptr<IRemoteObject> remote = new QueryAppInfoCallbackStub();
     QueryAppInfoCallbackProxy queryAppInfoCallbackProxy(remote);
     std::string type = KEY_TAG_APP;
     std::vector<int> techList;
@@ -82,8 +81,7 @@ HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo001, TestSize.Level1)
  */
 HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo002, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote =
-        new QueryAppInfoCallbackStub();
+    sptr<IRemoteObject> remote = new QueryAppInfoCallbackStub();
     QueryAppInfoCallbackProxy queryAppInfoCallbackProxy(remote);
     std::string type = KEY_HCE_APP;
     std::vector<int> techList;
@@ -100,8 +98,7 @@ HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo002, TestSize.Level1)
  */
 HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo003, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote =
-        new QueryAppInfoCallbackStub();
+    sptr<IRemoteObject> remote = new QueryAppInfoCallbackStub();
     QueryAppInfoCallbackProxy queryAppInfoCallbackProxy(remote);
     std::string type = "unittest_unknown_type";
     std::vector<int> techList;

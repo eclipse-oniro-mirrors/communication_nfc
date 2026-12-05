@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -62,7 +62,7 @@ void HceCmdCallbackProxyTest::TearDown()
  */
 HWTEST_F(HceCmdCallbackProxyTest, OnCeApduData001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = new HceCmdCallbackStub();
+    sptr<IRemoteObject> remote = new HCE::HceCmdCallbackStub();
     HCE::HceCmdCallbackProxy hceCmdCallbackProxy(remote);
     std::vector<uint8_t> apduData;
     apduData.push_back(0x00);

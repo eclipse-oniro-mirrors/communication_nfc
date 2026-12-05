@@ -1,4 +1,4 @@
-/*
+﻿/*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -63,8 +63,7 @@ void OnCardEmulationNotifyCbProxyTest::TearDown()
  */
 HWTEST_F(OnCardEmulationNotifyCbProxyTest, OnCardEmulationNotify001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote =
-        new OnCardEmulationNotifyCbStub();
+    sptr<IRemoteObject> remote = new OnCardEmulationNotifyCbStub();
     OnCardEmulationNotifyCbProxy onCardEmulationNotifyCbProxy(remote);
     uint32_t eventType = 0;
     std::string apduData = "00A40400";
