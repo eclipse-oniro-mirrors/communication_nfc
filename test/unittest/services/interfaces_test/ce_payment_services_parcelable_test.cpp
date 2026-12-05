@@ -16,6 +16,7 @@
 #include <thread>
 
 #include "ce_payment_services_parcelable.h"
+#include "message_parcel.h"
 
 namespace OHOS {
 namespace NFC {

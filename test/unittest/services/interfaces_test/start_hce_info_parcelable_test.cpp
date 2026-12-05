@@ -15,8 +15,9 @@
 #include <gtest/gtest.h>
 #include <thread>
 
-#include "start_hce_info_parcelable.h"
+#include "message_parcel.h"
 #include "nfc_sdk_common.h"
+#include "start_hce_info_parcelable.h"
 
 namespace OHOS {
 namespace NFC {
