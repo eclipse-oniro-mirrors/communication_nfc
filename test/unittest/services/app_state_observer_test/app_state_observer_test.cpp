@@ -76,7 +76,7 @@ void AppStateObserverTest::TearDown()
  */
 HWTEST_F(AppStateObserverTest, OnRemoteDied001, TestSize.Level1)
 {
-    sptr<AppMgrDeathRecipient> appMgrDeathRecipient = new AppMgrDeathRecipient();
+    sptr<IRemoteObject::DeathRecipient> appMgrDeathRecipient = new AppMgrDeathRecipient();
     wptr<IRemoteObject> remote = nullptr;
     appMgrDeathRecipient->OnRemoteDied(remote);
     ASSERT_TRUE(appMgrDeathRecipient != nullptr);
