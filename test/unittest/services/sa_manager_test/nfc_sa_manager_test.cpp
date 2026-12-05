@@ -62,7 +62,7 @@ void NfcSaManagerTest::TearDown()
  */
 HWTEST_F(NfcSaManagerTest, QueryServiceState001, TestSize.Level1)
 {
-    ServiceRunningState state = NfcSaManager::GetInstance()->QueryServiceState();
+    ServiceRunningState state = DelayedSingleton<NfcSaManager>::GetInstance()->QueryServiceState();
     ASSERT_TRUE(state == ServiceRunningState::STATE_NOT_START);
 }
 
@@ -73,8 +73,8 @@ HWTEST_F(NfcSaManagerTest, QueryServiceState001, TestSize.Level1)
  */
 HWTEST_F(NfcSaManagerTest, SetPriority001, TestSize.Level1)
 {
-    NfcSaManager::GetInstance()->SetPriority();
-    ServiceRunningState state = NfcSaManager::GetInstance()->QueryServiceState();
+    DelayedSingleton<NfcSaManager>::GetInstance()->SetPriority();
+    ServiceRunningState state = DelayedSingleton<NfcSaManager>::GetInstance()->QueryServiceState();
     ASSERT_TRUE(state == ServiceRunningState::STATE_NOT_START);
 }
 
@@ -85,9 +85,9 @@ HWTEST_F(NfcSaManagerTest, SetPriority001, TestSize.Level1)
  */
 HWTEST_F(NfcSaManagerTest, OnStop001, TestSize.Level1)
 {
-    NfcSaManager::GetInstance()->OnStop();
-    ASSERT_TRUE(NfcSaManager::GetInstance()->registerToService_ == false);
-    ServiceRunningState state = NfcSaManager::GetInstance()->QueryServiceState();
+    DelayedSingleton<NfcSaManager>::GetInstance()->OnStop();
+    ASSERT_TRUE(DelayedSingleton<NfcSaManager>::GetInstance()->registerToService_ == false);
+    ServiceRunningState state = DelayedSingleton<NfcSaManager>::GetInstance()->QueryServiceState();
     ASSERT_TRUE(state == ServiceRunningState::STATE_NOT_START);
 }
 
@@ -98,8 +98,8 @@ HWTEST_F(NfcSaManagerTest, OnStop001, TestSize.Level1)
  */
 HWTEST_F(NfcSaManagerTest, OnAddSystemAbility001, TestSize.Level1)
 {
-    NfcSaManager::GetInstance()->OnAddSystemAbility(COMMON_EVENT_SERVICE_ID + 1, "testDevice");
-    ASSERT_TRUE(NfcSaManager::GetInstance()->nfcService_ == nullptr);
+    DelayedSingleton<NfcSaManager>::GetInstance()->OnAddSystemAbility(COMMON_EVENT_SERVICE_ID + 1, "testDevice");
+    ASSERT_TRUE(DelayedSingleton<NfcSaManager>::GetInstance()->nfcService_ == nullptr);
 }
 
 /**
@@ -109,8 +109,8 @@ HWTEST_F(NfcSaManagerTest, OnAddSystemAbility001, TestSize.Level1)
  */
 HWTEST_F(NfcSaManagerTest, OnAddSystemAbility002, TestSize.Level1)
 {
-    NfcSaManager::GetInstance()->OnAddSystemAbility(COMMON_EVENT_SERVICE_ID, "testDevice");
-    ASSERT_TRUE(NfcSaManager::GetInstance()->nfcService_ == nullptr);
+    DelayedSingleton<NfcSaManager>::GetInstance()->OnAddSystemAbility(COMMON_EVENT_SERVICE_ID, "testDevice");
+    ASSERT_TRUE(DelayedSingleton<NfcSaManager>::GetInstance()->nfcService_ == nullptr);
 }
 
 /**
@@ -120,9 +120,9 @@ HWTEST_F(NfcSaManagerTest, OnAddSystemAbility002, TestSize.Level1)
  */
 HWTEST_F(NfcSaManagerTest, OnAddSystemAbility003, TestSize.Level1)
 {
-    NfcSaManager::GetInstance()->nfcService_ = std::make_shared<NfcService>();
-    NfcSaManager::GetInstance()->OnAddSystemAbility(COMMON_EVENT_SERVICE_ID, "testDevice");
-    ASSERT_TRUE(NfcSaManager::GetInstance()->nfcService_->eventHandler_ == nullptr);
+    DelayedSingleton<NfcSaManager>::GetInstance()->nfcService_ = std::make_shared<NfcService>();
+    DelayedSingleton<NfcSaManager>::GetInstance()->OnAddSystemAbility(COMMON_EVENT_SERVICE_ID, "testDevice");
+    ASSERT_TRUE(DelayedSingleton<NfcSaManager>::GetInstance()->nfcService_->eventHandler_ == nullptr);
 }
 
 /**
@@ -132,9 +132,9 @@ HWTEST_F(NfcSaManagerTest, OnAddSystemAbility003, TestSize.Level1)
  */
 HWTEST_F(NfcSaManagerTest, OnAddSystemAbility004, TestSize.Level1)
 {
-    NfcSaManager::GetInstance()->nfcService_->Initialize();
-    NfcSaManager::GetInstance()->OnAddSystemAbility(COMMON_EVENT_SERVICE_ID, "testDevice");
-    ASSERT_TRUE(NfcSaManager::GetInstance()->nfcService_->eventHandler_ != nullptr);
+    DelayedSingleton<NfcSaManager>::GetInstance()->nfcService_->Initialize();
+    DelayedSingleton<NfcSaManager>::GetInstance()->OnAddSystemAbility(COMMON_EVENT_SERVICE_ID, "testDevice");
+    ASSERT_TRUE(DelayedSingleton<NfcSaManager>::GetInstance()->nfcService_->eventHandler_ != nullptr);
 }
 }
 }
