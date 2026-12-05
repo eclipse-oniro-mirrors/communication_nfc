@@ -61,8 +61,8 @@ void NfcDataShareImplTest::TearDown()
  */
 HWTEST_F(NfcDataShareImplTest, GetInstance001, TestSize.Level1)
 {
-    NfcDataShareImpl *instance = NfcDataShareImpl::GetInstance();
-    NfcDataShareImpl *instance2 = NfcDataShareImpl::GetInstance();
+    std::shared_ptr<NfcDataShareImpl> instance = NfcDataShareImpl::GetInstance();
+    std::shared_ptr<NfcDataShareImpl> instance2 = NfcDataShareImpl::GetInstance();
     ASSERT_TRUE(instance == instance2);
 }
 
@@ -73,7 +73,7 @@ HWTEST_F(NfcDataShareImplTest, GetInstance001, TestSize.Level1)
  */
 HWTEST_F(NfcDataShareImplTest, CreateDataShareHelper001, TestSize.Level1)
 {
-    NfcDataShareImpl *instance = NfcDataShareImpl::GetInstance();
+    std::shared_ptr<NfcDataShareImpl> instance = NfcDataShareImpl::GetInstance();
     std::shared_ptr<DataShare::DataShareHelper> dataShareHelper = instance->CreateDataShareHelper();
     ASSERT_TRUE(instance->remoteObj_ != nullptr);
 }
@@ -85,7 +85,7 @@ HWTEST_F(NfcDataShareImplTest, CreateDataShareHelper001, TestSize.Level1)
  */
 HWTEST_F(NfcDataShareImplTest, GetValue001, TestSize.Level1)
 {
-    NfcDataShareImpl *instance = NfcDataShareImpl::GetInstance();
+    std::shared_ptr<NfcDataShareImpl> instance = NfcDataShareImpl::GetInstance();
     Uri uri("datashare://nfc.unittest/nonexistent");
     int32_t value = 0;
     KITS::ErrorCode errCode = instance->GetValue(uri, "unittest_nonexistent_key", value);
@@ -99,7 +99,7 @@ HWTEST_F(NfcDataShareImplTest, GetValue001, TestSize.Level1)
  */
 HWTEST_F(NfcDataShareImplTest, SetValue001, TestSize.Level1)
 {
-    NfcDataShareImpl *instance = NfcDataShareImpl::GetInstance();
+    std::shared_ptr<NfcDataShareImpl> instance = NfcDataShareImpl::GetInstance();
     Uri uri("datashare://nfc.unittest/nonexistent");
     int value = 1;
     KITS::ErrorCode errCode = instance->SetValue(uri, "unittest_nonexistent_key", value);
