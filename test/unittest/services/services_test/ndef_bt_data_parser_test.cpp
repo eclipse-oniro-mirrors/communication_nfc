@@ -392,7 +392,6 @@ HWTEST_F(NdefBtDataParserTest, RevertUuidStr001, TestSize.Level1)
     ASSERT_TRUE(ret == "");
 }
 
-
 /**
  * @tc.name: GetUuidFromPayload001
  * @tc.desc: Test NdefBtDataParser GetUuidFromPayload with unknown uuid type.
@@ -405,14 +404,6 @@ HWTEST_F(NdefBtDataParserTest, GetUuidFromPayload001, TestSize.Level1)
     std::vector<Bluetooth::UUID> ret = ndefBtDataParser->GetUuidFromPayload("01020304", offset, 0x99, 1);
     ASSERT_TRUE(ret.empty() == true);
 }
-
-
-
-
-
-
-
-
 
 /**
  * @tc.name: ParseBtRecord009

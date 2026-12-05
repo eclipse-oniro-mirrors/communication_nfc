@@ -58,7 +58,6 @@ void QueryAppInfoCallbackProxyTest::TearDown()
 
 #ifdef VENDOR_APPLICATIONS_ENABLED
 
-
 /**
  * @tc.name: OnQueryAppInfo003
  * @tc.desc: Test QueryAppInfoCallbackProxy OnQueryAppInfo with unknown type.

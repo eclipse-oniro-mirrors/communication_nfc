@@ -78,7 +78,6 @@ HWTEST_F(NfcDataShareImplTest, CreateDataShareHelper001, TestSize.Level1)
     ASSERT_TRUE(instance->remoteObj_ != nullptr);
 }
 
-
 }
 }
 }
