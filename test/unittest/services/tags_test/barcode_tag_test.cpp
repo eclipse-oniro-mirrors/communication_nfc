@@ -31,10 +31,10 @@ public:
     void SetUp();
     void TearDown();
 
-    static std::shared_ptr<TagInfo> CreateTagInfo(bool withBarcodeTech);
+    static std::shared_ptr<KITS::TagInfo> CreateTagInfo(bool withBarcodeTech);
 };
 
-std::shared_ptr<TagInfo> BarcodeTagTest::CreateTagInfo(bool withBarcodeTech)
+std::shared_ptr<KITS::TagInfo> BarcodeTagTest::CreateTagInfo(bool withBarcodeTech)
 {
     std::vector<int> tagTechList;
     tagTechList.push_back(static_cast<int>(KITS::TagTechnology::NFC_A_TECH));
@@ -48,7 +48,7 @@ std::shared_ptr<TagInfo> BarcodeTagTest::CreateTagInfo(bool withBarcodeTech)
     tagTechExtras.push_back(barcodeExtrasData);
     std::string tagUid = "04A2B3C4";
     int tagRfDiscId = 1;
-    return std::make_shared<TagInfo>(tagTechList, tagTechExtras, tagUid, tagRfDiscId, nullptr);
+    return std::make_shared<KITS::TagInfo>(tagTechList, tagTechExtras, tagUid, tagRfDiscId, nullptr);
 }
 
 void BarcodeTagTest::SetUpTestCase()
@@ -78,7 +78,7 @@ void BarcodeTagTest::TearDown()
  */
 HWTEST_F(BarcodeTagTest, GetTag001, TestSize.Level1)
 {
-    std::weak_ptr<TagInfo> tagInfo;
+    std::weak_ptr<KITS::TagInfo> tagInfo;
     std::shared_ptr<KITS::BarcodeTag> barcodeTag = KITS::BarcodeTag::GetTag(tagInfo);
     ASSERT_TRUE(barcodeTag == nullptr);
 }
@@ -90,7 +90,7 @@ HWTEST_F(BarcodeTagTest, GetTag001, TestSize.Level1)
  */
 HWTEST_F(BarcodeTagTest, GetTag002, TestSize.Level1)
 {
-    std::shared_ptr<TagInfo> tagInfo = CreateTagInfo(false);
+    std::shared_ptr<KITS::TagInfo> tagInfo = CreateTagInfo(false);
     std::shared_ptr<KITS::BarcodeTag> barcodeTag = KITS::BarcodeTag::GetTag(tagInfo);
     ASSERT_TRUE(barcodeTag == nullptr);
 }
@@ -102,7 +102,7 @@ HWTEST_F(BarcodeTagTest, GetTag002, TestSize.Level1)
  */
 HWTEST_F(BarcodeTagTest, GetTag003, TestSize.Level1)
 {
-    std::shared_ptr<TagInfo> tagInfo = CreateTagInfo(true);
+    std::shared_ptr<KITS::TagInfo> tagInfo = CreateTagInfo(true);
     std::shared_ptr<KITS::BarcodeTag> barcodeTag = KITS::BarcodeTag::GetTag(tagInfo);
     ASSERT_TRUE(barcodeTag != nullptr);
 }
@@ -114,7 +114,7 @@ HWTEST_F(BarcodeTagTest, GetTag003, TestSize.Level1)
  */
 HWTEST_F(BarcodeTagTest, GetBarcode001, TestSize.Level1)
 {
-    std::shared_ptr<TagInfo> tagInfo = CreateTagInfo(true);
+    std::shared_ptr<KITS::TagInfo> tagInfo = CreateTagInfo(true);
     std::shared_ptr<KITS::BarcodeTag> barcodeTag = KITS::BarcodeTag::GetTag(tagInfo);
     ASSERT_TRUE(barcodeTag != nullptr);
     std::string barcode = barcodeTag->GetBarcode();
