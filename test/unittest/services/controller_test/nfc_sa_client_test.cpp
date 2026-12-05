@@ -1,4 +1,4 @@
-﻿/*
+/*
  * Copyright (c) 2026 Huawei Device Co., Ltd.
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -21,6 +21,7 @@
 
 #include "indef_msg_callback.h"
 #include "nfc_sa_client.h"
+#include "nfc_sdk_common.h"
 
 namespace OHOS {
 namespace NFC {

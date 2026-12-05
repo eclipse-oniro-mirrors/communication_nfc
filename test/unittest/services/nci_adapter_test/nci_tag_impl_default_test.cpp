@@ -16,6 +16,7 @@
 #include <thread>
 
 #include "inci_tag_interface.h"
+#include "nfc_sdk_common.h"
 #include "nci_tag_impl_default.h"
 #include "tag_native_impl.h"
 

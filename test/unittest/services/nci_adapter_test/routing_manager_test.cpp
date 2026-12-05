@@ -22,6 +22,7 @@
 #include <vector>
 
 #include "nfa_api.h"
+#include "nfc_brcm_defs.h"
 #include "nfc_sdk_common.h"
 #include "nfcc_nci_adapter.h"
 #include "routing_manager.h"

@@ -17,6 +17,7 @@
 
 #include "inci_ce_interface.h"
 #include "nci_ce_impl_default.h"
+#include "nfc_sdk_common.h"
 
 namespace OHOS {
 namespace NFC {

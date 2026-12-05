@@ -16,6 +16,7 @@
 #include <thread>
 
 #include "start_hce_info_parcelable.h"
+#include "nfc_sdk_common.h"
 
 namespace OHOS {
 namespace NFC {
