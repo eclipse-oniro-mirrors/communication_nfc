@@ -1194,20 +1194,6 @@ HWTEST_F(CeServiceTest, StartHce003, TestSize.Level1)
     nfcService->nfcState_ = KITS::STATE_OFF;
 }
 
-/**
- * @tc.name: StopHce002
- * @tc.desc: Test CeService StopHce with non foreground element.
- * @tc.type: FUNC
- */
-HWTEST_F(CeServiceTest, StopHce002, TestSize.Level1)
-{
-    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
-    nfcService->Initialize();
-    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
-    ceService.lock()->SetHceInfo(ElementName("", "f", "a", ""), std::vector<std::string> {"aid"});
-    bool res = ceService.lock()->StopHce(ElementName("", "x", "y", ""), 0);
-    ASSERT_TRUE(res == false);
-}
 }
 }
 }

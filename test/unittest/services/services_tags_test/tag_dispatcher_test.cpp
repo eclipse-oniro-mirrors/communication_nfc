@@ -698,13 +698,17 @@ HWTEST_F(TagDispatcherTest, IsSkipNdefCheck004, TestSize.Level1)
     std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
     service->Initialize();
     std::shared_ptr<NFC::TAG::TagDispatcher> tagDispatcher = std::make_shared<NFC::TAG::TagDispatcher>(service);
-    std::shared_ptr<NfcPollingParams> pollingParams =
-        service->GetNfcPollingManager().lock()->GetPollingParameters();
-    uint16_t savedMask = pollingParams->GetTechMask();
-    pollingParams->SetTechMask(KITS::SKIP_NDEF_CHECK_TECH_MASK);
+    std::weak_ptr<NFC::NfcPollingManager> nfcPollingManager = service->GetNfcPollingManager();
+    std::shared_ptr<NFC::NfcPollingManager::ReaderModeRegistryData> readerModeData =
+        nfcPollingManager.lock()->GetReaderModeData();
+    bool savedEnabled = readerModeData->isEnabled_;
+    uint32_t savedTechMask = readerModeData->techMask_;
+    readerModeData->isEnabled_ = true;
+    readerModeData->techMask_ = KITS::SKIP_NDEF_CHECK_TECH_MASK;
     bool isSkip = tagDispatcher->IsSkipNdefCheck();
     ASSERT_TRUE(isSkip == true);
-    pollingParams->SetTechMask(savedMask);
+    readerModeData->isEnabled_ = savedEnabled;
+    readerModeData->techMask_ = savedTechMask;
 }
 
 /**
@@ -827,8 +831,8 @@ HWTEST_F(TagDispatcherTest, HandleTagDispatch002, TestSize.Level1)
     std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
     service->Initialize();
     std::shared_ptr<NFC::TAG::TagDispatcher> tagDispatcher = std::make_shared<NFC::TAG::TagDispatcher>(service);
-    tagDispatcher->nciTagProxy_ =
-        std::shared_ptr<NCI::INciTagInterface>(new DispatcherTestNciTagInterface());
+    std::shared_ptr<NCI::INciTagInterface> mockProxy = std::make_shared<DispatcherTestNciTagInterface>();
+    tagDispatcher->nciTagProxy_ = mockProxy;
     std::string ndefMsg = "";
     bool isNtfPublished = false;
     uint16_t ret = tagDispatcher->HandleTagDispatch(ndefMsg, nullptr, nullptr, g_testTagRfId, isNtfPublished);
@@ -845,8 +849,8 @@ HWTEST_F(TagDispatcherTest, HandleTagDispatch003, TestSize.Level1)
     std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
     service->Initialize();
     std::shared_ptr<NFC::TAG::TagDispatcher> tagDispatcher = std::make_shared<NFC::TAG::TagDispatcher>(service);
-    tagDispatcher->nciTagProxy_ =
-        std::shared_ptr<NCI::INciTagInterface>(new DispatcherTestNciTagInterface());
+    std::shared_ptr<NCI::INciTagInterface> mockProxy = std::make_shared<DispatcherTestNciTagInterface>();
+    tagDispatcher->nciTagProxy_ = mockProxy;
     std::string ndefMsg = "";
     std::shared_ptr<KITS::NdefMessage> ndefMessage =
         std::make_shared<KITS::NdefMessage>(std::vector<std::shared_ptr<KITS::NdefRecord>>());
@@ -865,8 +869,8 @@ HWTEST_F(TagDispatcherTest, HandleTagFound004, TestSize.Level1)
     std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
     service->Initialize();
     std::shared_ptr<NFC::TAG::TagDispatcher> tagDispatcher = std::make_shared<NFC::TAG::TagDispatcher>(service);
-    tagDispatcher->nciTagProxy_ =
-        std::shared_ptr<NCI::INciTagInterface>(new DispatcherTestNciTagInterface());
+    std::shared_ptr<NCI::INciTagInterface> mockProxy = std::make_shared<DispatcherTestNciTagInterface>();
+    tagDispatcher->nciTagProxy_ = mockProxy;
     tagDispatcher->HandleTagFound(g_testTagRfId);
     ASSERT_TRUE(tagDispatcher->isIsoDep_ == true);
 }
@@ -937,8 +941,8 @@ HWTEST_F(TagDispatcherTest, HandleOnNdefMsgDiscovered002, TestSize.Level1)
     std::shared_ptr<NfcService> service = std::make_shared<NfcService>();
     service->Initialize();
     std::shared_ptr<NFC::TAG::TagDispatcher> tagDispatcher = std::make_shared<NFC::TAG::TagDispatcher>(service);
-    tagDispatcher->nciTagProxy_ =
-        std::shared_ptr<NCI::INciTagInterface>(new DispatcherTestNciTagInterface());
+    std::shared_ptr<NCI::INciTagInterface> mockProxy = std::make_shared<DispatcherTestNciTagInterface>();
+    tagDispatcher->nciTagProxy_ = mockProxy;
     sptr<INdefMsgCallback> callback = new DispatcherTestNdefCallback();
     tagDispatcher->RegNdefMsgCb(callback);
     tagDispatcher->HandleOnNdefMsgDiscovered("uid", "", "", 0, g_testTagRfId);

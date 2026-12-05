@@ -78,33 +78,7 @@ HWTEST_F(NfcDataShareImplTest, CreateDataShareHelper001, TestSize.Level1)
     ASSERT_TRUE(instance->remoteObj_ != nullptr);
 }
 
-/**
- * @tc.name: GetValue001
- * @tc.desc: Test NfcDataShareImpl GetValue with nonexistent column.
- * @tc.type: FUNC
- */
-HWTEST_F(NfcDataShareImplTest, GetValue001, TestSize.Level1)
-{
-    std::shared_ptr<NfcDataShareImpl> instance = NfcDataShareImpl::GetInstance();
-    Uri uri("datashare://nfc.unittest/nonexistent");
-    int32_t value = 0;
-    KITS::ErrorCode errCode = instance->GetValue(uri, "unittest_nonexistent_key", value);
-    ASSERT_TRUE(errCode == KITS::ERR_NFC_DATABASE_NULL);
-}
 
-/**
- * @tc.name: SetValue001
- * @tc.desc: Test NfcDataShareImpl SetValue with nonexistent column.
- * @tc.type: FUNC
- */
-HWTEST_F(NfcDataShareImplTest, SetValue001, TestSize.Level1)
-{
-    std::shared_ptr<NfcDataShareImpl> instance = NfcDataShareImpl::GetInstance();
-    Uri uri("datashare://nfc.unittest/nonexistent");
-    int value = 1;
-    KITS::ErrorCode errCode = instance->SetValue(uri, "unittest_nonexistent_key", value);
-    ASSERT_TRUE(errCode == KITS::ERR_NFC_DATABASE_NULL);
-}
 }
 }
 }

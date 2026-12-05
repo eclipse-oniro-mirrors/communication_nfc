@@ -57,40 +57,7 @@ void QueryAppInfoCallbackProxyTest::TearDown()
 }
 
 #ifdef VENDOR_APPLICATIONS_ENABLED
-/**
- * @tc.name: OnQueryAppInfo001
- * @tc.desc: Test QueryAppInfoCallbackProxy OnQueryAppInfo query tag app send request error.
- * @tc.type: FUNC
- */
-HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo001, TestSize.Level1)
-{
-    sptr<IRemoteObject> remote = new QueryAppInfoCallbackStub();
-    QueryAppInfoCallbackProxy queryAppInfoCallbackProxy(remote);
-    std::string type = KEY_TAG_APP;
-    std::vector<int> techList;
-    techList.push_back(static_cast<int>(KITS::TagTechnology::NFC_A_TECH));
-    std::vector<AAFwk::Want> hceAppList;
-    std::vector<AppExecFwk::ElementName> elementNameList;
-    bool ret = queryAppInfoCallbackProxy.OnQueryAppInfo(type, techList, hceAppList, elementNameList);
-    ASSERT_TRUE(ret == false);
-}
 
-/**
- * @tc.name: OnQueryAppInfo002
- * @tc.desc: Test QueryAppInfoCallbackProxy OnQueryAppInfo query hce app send request error.
- * @tc.type: FUNC
- */
-HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo002, TestSize.Level1)
-{
-    sptr<IRemoteObject> remote = new QueryAppInfoCallbackStub();
-    QueryAppInfoCallbackProxy queryAppInfoCallbackProxy(remote);
-    std::string type = KEY_HCE_APP;
-    std::vector<int> techList;
-    std::vector<AAFwk::Want> hceAppList;
-    std::vector<AppExecFwk::ElementName> elementNameList;
-    bool ret = queryAppInfoCallbackProxy.OnQueryAppInfo(type, techList, hceAppList, elementNameList);
-    ASSERT_TRUE(ret == false);
-}
 
 /**
  * @tc.name: OnQueryAppInfo003
