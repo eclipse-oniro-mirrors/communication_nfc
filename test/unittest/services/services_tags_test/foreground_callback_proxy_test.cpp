@@ -82,7 +82,7 @@ void ForegroundCallbackProxyTest::TearDown()
 HWTEST_F(ForegroundCallbackProxyTest, OnTagDiscovered001, TestSize.Level1)
 {
     sptr<IRemoteObject> remote =
-        sptr<KITS::IForegroundCallback>(new ForegroundCallbackStub());
+        new ForegroundCallbackStub();
     TAG::ForegroundCallbackProxy foregroundCallbackProxy(remote);
     std::shared_ptr<KITS::TagInfoParcelable> tagInfo = CreateTagInfo();
     foregroundCallbackProxy.OnTagDiscovered(tagInfo.get());

@@ -62,7 +62,7 @@ void HceCmdCallbackProxyTest::TearDown()
  */
 HWTEST_F(HceCmdCallbackProxyTest, OnCeApduData001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<KITS::IHceCmdCallback>(new HceCmdCallbackStub());
+    sptr<IRemoteObject> remote = new HceCmdCallbackStub();
     HCE::HceCmdCallbackProxy hceCmdCallbackProxy(remote);
     std::vector<uint8_t> apduData;
     apduData.push_back(0x00);

@@ -75,7 +75,7 @@ void NdefMsgCallbackProxyTest::TearDown()
  */
 HWTEST_F(NdefMsgCallbackProxyTest, OnNdefMsgDiscovered001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
+    sptr<IRemoteObject> remote = new NdefMsgCallbackStub();
     NdefMsgCallbackProxy ndefMsgCallbackProxy(remote);
     std::string tagUid = "04A2B3C4";
     std::string ndef = "testNdef";
@@ -111,7 +111,7 @@ HWTEST_F(NdefMsgCallbackProxyTest, OnNdefMsgDiscovered002, TestSize.Level1)
  */
 HWTEST_F(NdefMsgCallbackProxyTest, OnNdefMsgDiscovered003, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
+    sptr<IRemoteObject> remote = new NdefMsgCallbackStub();
     NdefMsgCallbackProxy ndefMsgCallbackProxy(remote);
     std::string tagUid = "04A2B3C4";
     std::string ndef = "testNdef";

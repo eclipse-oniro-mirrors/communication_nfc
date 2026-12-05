@@ -59,7 +59,7 @@ void NfcBasicProxyTest::TearDown()
  */
 HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyStringAndStatusCode001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
+    sptr<IRemoteObject> remote = new NdefMsgCallbackStub();
     NfcBasicProxy nfcBasicProxy(remote);
     uint32_t cmd = 0;
     MessageParcel data;
@@ -77,7 +77,7 @@ HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyStringAndStatusCode001, TestSi
  */
 HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyIntAndStatusCode001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
+    sptr<IRemoteObject> remote = new NdefMsgCallbackStub();
     NfcBasicProxy nfcBasicProxy(remote);
     uint32_t cmd = 0;
     MessageParcel data;
@@ -95,7 +95,7 @@ HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyIntAndStatusCode001, TestSize.
  */
 HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyBoolAndStatusCode001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
+    sptr<IRemoteObject> remote = new NdefMsgCallbackStub();
     NfcBasicProxy nfcBasicProxy(remote);
     uint32_t cmd = 0;
     MessageParcel data;
@@ -113,7 +113,7 @@ HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyBoolAndStatusCode001, TestSize
  */
 HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyNoneAndStatusCode001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
+    sptr<IRemoteObject> remote = new NdefMsgCallbackStub();
     NfcBasicProxy nfcBasicProxy(remote);
     uint32_t cmd = 0;
     MessageParcel data;
@@ -130,7 +130,7 @@ HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyNoneAndStatusCode001, TestSize
  */
 HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyInt001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
+    sptr<IRemoteObject> remote = new NdefMsgCallbackStub();
     NfcBasicProxy nfcBasicProxy(remote);
     uint32_t cmd = 0;
     MessageParcel data;
@@ -147,7 +147,7 @@ HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyInt001, TestSize.Level1)
  */
 HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyBool001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
+    sptr<IRemoteObject> remote = new NdefMsgCallbackStub();
     NfcBasicProxy nfcBasicProxy(remote);
     uint32_t cmd = 0;
     MessageParcel data;
@@ -164,7 +164,7 @@ HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyBool001, TestSize.Level1)
  */
 HWTEST_F(NfcBasicProxyTest, SendRequestExpectReplyNone001, TestSize.Level1)
 {
-    sptr<IRemoteObject> remote = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
+    sptr<IRemoteObject> remote = new NdefMsgCallbackStub();
     NfcBasicProxy nfcBasicProxy(remote);
     uint32_t cmd = 0;
     MessageParcel data;

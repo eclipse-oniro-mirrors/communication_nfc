@@ -82,7 +82,7 @@ HWTEST_F(HceCmdDeathRecipientTest, OnRemoteDied002, TestSize.Level1)
         sptr<HCE::HceSession> hceSession = sptr<HCE::HceSession>(new HCE::HceSession(serviceForSession));
     Security::AccessToken::AccessTokenID callerToken = 0;
     HceCmdDeathRecipient hceCmdDeathRecipient(hceSession, callerToken);
-    sptr<IRemoteObject> remoteObj = sptr<INdefMsgCallback>(new NdefMsgCallbackStub());
+    sptr<IRemoteObject> remoteObj = new NdefMsgCallbackStub();
     wptr<IRemoteObject> remote = remoteObj;
     hceCmdDeathRecipient.OnRemoteDied(remote);
     ASSERT_TRUE(hceCmdDeathRecipient.hceSession_ != nullptr);

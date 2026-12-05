@@ -64,7 +64,7 @@ void OnCardEmulationNotifyCbProxyTest::TearDown()
 HWTEST_F(OnCardEmulationNotifyCbProxyTest, OnCardEmulationNotify001, TestSize.Level1)
 {
     sptr<IRemoteObject> remote =
-        sptr<IOnCardEmulationNotifyCb>(new OnCardEmulationNotifyCbStub());
+        new OnCardEmulationNotifyCbStub();
     OnCardEmulationNotifyCbProxy onCardEmulationNotifyCbProxy(remote);
     uint32_t eventType = 0;
     std::string apduData = "00A40400";

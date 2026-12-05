@@ -64,7 +64,7 @@ void QueryAppInfoCallbackProxyTest::TearDown()
 HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo001, TestSize.Level1)
 {
     sptr<IRemoteObject> remote =
-        sptr<IQueryAppInfoCallback>(new QueryAppInfoCallbackStub());
+        new QueryAppInfoCallbackStub();
     QueryAppInfoCallbackProxy queryAppInfoCallbackProxy(remote);
     std::string type = KEY_TAG_APP;
     std::vector<int> techList;
@@ -83,7 +83,7 @@ HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo001, TestSize.Level1)
 HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo002, TestSize.Level1)
 {
     sptr<IRemoteObject> remote =
-        sptr<IQueryAppInfoCallback>(new QueryAppInfoCallbackStub());
+        new QueryAppInfoCallbackStub();
     QueryAppInfoCallbackProxy queryAppInfoCallbackProxy(remote);
     std::string type = KEY_HCE_APP;
     std::vector<int> techList;
@@ -101,7 +101,7 @@ HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo002, TestSize.Level1)
 HWTEST_F(QueryAppInfoCallbackProxyTest, OnQueryAppInfo003, TestSize.Level1)
 {
     sptr<IRemoteObject> remote =
-        sptr<IQueryAppInfoCallback>(new QueryAppInfoCallbackStub());
+        new QueryAppInfoCallbackStub();
     QueryAppInfoCallbackProxy queryAppInfoCallbackProxy(remote);
     std::string type = "unittest_unknown_type";
     std::vector<int> techList;

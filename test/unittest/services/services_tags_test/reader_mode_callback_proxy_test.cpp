@@ -82,7 +82,7 @@ void ReaderModeCallbackProxyTest::TearDown()
 HWTEST_F(ReaderModeCallbackProxyTest, OnTagDiscovered001, TestSize.Level1)
 {
     sptr<IRemoteObject> remote =
-        sptr<KITS::IReaderModeCallback>(new ReaderModeCallbackStub());
+        new ReaderModeCallbackStub();
     TAG::ReaderModeCallbackProxy readerModeCallbackProxy(remote);
     std::shared_ptr<KITS::TagInfoParcelable> tagInfo = CreateTagInfo();
     readerModeCallbackProxy.OnTagDiscovered(tagInfo.get());
