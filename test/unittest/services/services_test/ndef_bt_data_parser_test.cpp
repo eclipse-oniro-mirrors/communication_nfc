@@ -456,11 +456,12 @@ HWTEST_F(NdefBtDataParserTest, ParseBleRecord002, TestSize.Level1)
  */
 HWTEST_F(NdefBtDataParserTest, ParseBleRecord003, TestSize.Level1)
 {
-    std::string payload = "071B" + std::string("010E7F040517");
+    std::string payload = "0E1B01020304050600AABBCCDDEEFF00";
     std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
     std::shared_ptr<BtData> btData = ndefBtDataParser->ParseBleRecord(payload);
     ASSERT_TRUE(btData != nullptr);
     ASSERT_TRUE(btData->isValid_ == true);
+    ASSERT_TRUE(btData->name_.empty() == true);
 }
 
 /**
