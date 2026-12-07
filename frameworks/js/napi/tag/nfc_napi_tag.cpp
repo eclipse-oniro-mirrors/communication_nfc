@@ -443,6 +443,25 @@ napi_value JS_Constructor(napi_env env, napi_callback_info cbinfo)
 }
 
 // the functions of base class for all tag sub class.
+#ifdef IS_EMULATOR
+static napi_property_descriptor g_baseClassDesc[] = {
+    DECLARE_NAPI_FUNCTION("getTagInfo", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("connectTag", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("connect", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("reset", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("resetConnection", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("isTagConnected", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("isConnected", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("getMaxSendLength", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("getMaxTransmitSize", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("getSendDataTimeout", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("getTimeout", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("setSendDataTimeout", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("setTimeout", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("sendData", EmulatorNotSupport),
+    DECLARE_NAPI_FUNCTION("transmit", EmulatorNotSupport),
+};
+#else
 static napi_property_descriptor g_baseClassDesc[] = {
     DECLARE_NAPI_FUNCTION("getTagInfo", NapiNfcTagSession::GetTagInfo),
     DECLARE_NAPI_FUNCTION("connectTag", NapiNfcTagSession::ConnectTag),
@@ -460,6 +479,7 @@ static napi_property_descriptor g_baseClassDesc[] = {
     DECLARE_NAPI_FUNCTION("sendData", NapiNfcTagSession::SendData),
     DECLARE_NAPI_FUNCTION("transmit", NapiNfcTagSession::Transmit),
 };
+#endif
 
 // merge the functions of sub class and the functions of base class.
 static void MergeAllDesc(const napi_property_descriptor* subDesc, size_t subSize,
@@ -476,10 +496,17 @@ static void MergeAllDesc(const napi_property_descriptor* subDesc, size_t subSize
 
 void RegisterNfcAJSClass(napi_env env)
 {
+#ifdef IS_EMULATOR
+    napi_property_descriptor nfcASubDesc[] = {
+        DECLARE_NAPI_FUNCTION("getSak", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getAtqa", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor nfcASubDesc[] = {
         DECLARE_NAPI_FUNCTION("getSak", NapiNfcATag::GetSak),
         DECLARE_NAPI_FUNCTION("getAtqa", NapiNfcATag::GetAtqa),
     };
+#endif
 
     size_t allDescSize = (sizeof(nfcASubDesc) / sizeof(nfcASubDesc[0]))
         + (sizeof(g_baseClassDesc) / sizeof(g_baseClassDesc[0]));
@@ -495,10 +522,17 @@ void RegisterNfcAJSClass(napi_env env)
 
 void RegisterNfcBJSClass(napi_env env)
 {
+#ifdef IS_EMULATOR
+    napi_property_descriptor nfcBSubDesc[] = {
+        DECLARE_NAPI_FUNCTION("getRespAppData", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getRespProtocol", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor nfcBSubDesc[] = {
         DECLARE_NAPI_FUNCTION("getRespAppData", NapiNfcBTag::GetRespAppData),
         DECLARE_NAPI_FUNCTION("getRespProtocol", NapiNfcBTag::GetRespProtocol),
     };
+#endif
     size_t allDescSize = (sizeof(nfcBSubDesc) / sizeof(nfcBSubDesc[0]))
         + (sizeof(g_baseClassDesc) / sizeof(g_baseClassDesc[0]));
     napi_property_descriptor allFuncDesc[allDescSize];
@@ -513,10 +547,17 @@ void RegisterNfcBJSClass(napi_env env)
 
 void RegisterNfcFJSClass(napi_env env)
 {
+#ifdef IS_EMULATOR
+    napi_property_descriptor nfcFSubDesc[] = {
+        DECLARE_NAPI_FUNCTION("getSystemCode", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getPmm", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor nfcFSubDesc[] = {
         DECLARE_NAPI_FUNCTION("getSystemCode", NapiNfcFTag::GetSystemCode),
         DECLARE_NAPI_FUNCTION("getPmm", NapiNfcFTag::GetPmm),
     };
+#endif
     size_t allDescSize = (sizeof(nfcFSubDesc) / sizeof(nfcFSubDesc[0]))
         + (sizeof(g_baseClassDesc) / sizeof(g_baseClassDesc[0]));
     napi_property_descriptor allFuncDesc[allDescSize];
@@ -531,10 +572,17 @@ void RegisterNfcFJSClass(napi_env env)
 
 void RegisterNfcVJSClass(napi_env env)
 {
+#ifdef IS_EMULATOR
+    napi_property_descriptor nfcVSubDesc[] = {
+        DECLARE_NAPI_FUNCTION("getResponseFlags", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getDsfId", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor nfcVSubDesc[] = {
         DECLARE_NAPI_FUNCTION("getResponseFlags", NapiNfcVTag::GetResponseFlags),
         DECLARE_NAPI_FUNCTION("getDsfId", NapiNfcVTag::GetDsfId),
     };
+#endif
     size_t allDescSize = (sizeof(nfcVSubDesc) / sizeof(nfcVSubDesc[0]))
         + (sizeof(g_baseClassDesc) / sizeof(g_baseClassDesc[0]));
     napi_property_descriptor allFuncDesc[allDescSize];
@@ -549,11 +597,19 @@ void RegisterNfcVJSClass(napi_env env)
 
 void RegisterIsoDepJSClass(napi_env env)
 {
+#ifdef IS_EMULATOR
+    napi_property_descriptor isoDepSubDesc[] = {
+        DECLARE_NAPI_FUNCTION("getHistoricalBytes", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getHiLayerResponse", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("isExtendedApduSupported", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor isoDepSubDesc[] = {
         DECLARE_NAPI_FUNCTION("getHistoricalBytes", NapiIsoDepTag::GetHistoricalBytes),
         DECLARE_NAPI_FUNCTION("getHiLayerResponse", NapiIsoDepTag::GetHiLayerResponse),
         DECLARE_NAPI_FUNCTION("isExtendedApduSupported", NapiIsoDepTag::IsExtendedApduSupported),
     };
+#endif
     size_t allDescSize = (sizeof(isoDepSubDesc) / sizeof(isoDepSubDesc[0]))
         + (sizeof(g_baseClassDesc) / sizeof(g_baseClassDesc[0]));
     napi_property_descriptor allFuncDesc[allDescSize];
@@ -571,6 +627,19 @@ napi_value RegisterNdefJSClass(napi_env env, napi_value exports)
     // register NdefMessage object
     NapiNdefTag::RegisterNdefMessageJSClass(env, exports);
 
+#ifdef IS_EMULATOR
+    napi_property_descriptor ndefSubDesc[] = {
+        DECLARE_NAPI_FUNCTION("createNdefMessage", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getNdefTagType", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getNdefMessage", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("isNdefWritable", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("readNdef", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("writeNdef", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("canSetReadOnly", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("setReadOnly", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getNdefTagTypeString", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor ndefSubDesc[] = {
         DECLARE_NAPI_FUNCTION("createNdefMessage", NapiNdefTag::CreateNdefMessage),
         DECLARE_NAPI_FUNCTION("getNdefTagType", NapiNdefTag::GetNdefTagType),
@@ -582,6 +651,7 @@ napi_value RegisterNdefJSClass(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("setReadOnly", NapiNdefTag::SetReadOnly),
         DECLARE_NAPI_FUNCTION("getNdefTagTypeString", NapiNdefTag::GetNdefTagTypeString),
     };
+#endif
     size_t allDescSize = (sizeof(ndefSubDesc) / sizeof(ndefSubDesc[0]))
         + (sizeof(g_baseClassDesc) / sizeof(g_baseClassDesc[0]));
     napi_property_descriptor allFuncDesc[allDescSize];
@@ -597,6 +667,17 @@ napi_value RegisterNdefJSClass(napi_env env, napi_value exports)
 
 napi_value RegisterNdefStaticFunctions(napi_env env, napi_value exports)
 {
+#ifdef IS_EMULATOR
+    napi_property_descriptor desc[] = {
+        DECLARE_NAPI_FUNCTION("createNdefMessage", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("makeUriRecord", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("makeTextRecord", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("makeMimeRecord", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("makeExternalRecord", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("makeApplicationRecord", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("messageToBytes", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor desc[] = {
         DECLARE_NAPI_FUNCTION("createNdefMessage", NapiNdefTag::CreateNdefMessage),
         DECLARE_NAPI_FUNCTION("makeUriRecord", NapiNdefMessage::MakeUriRecord),
@@ -606,6 +687,7 @@ napi_value RegisterNdefStaticFunctions(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("makeApplicationRecord", NapiNdefMessage::MakeApplicationRecord),
         DECLARE_NAPI_FUNCTION("messageToBytes", NapiNdefMessage::MessageToBytes),
     };
+#endif
 
     napi_value ndef = nullptr;
     napi_create_object(env, &ndef);
@@ -616,6 +698,24 @@ napi_value RegisterNdefStaticFunctions(napi_env env, napi_value exports)
 
 napi_value RegisterMifareClassicJSClass(napi_env env, napi_value exports)
 {
+#ifdef IS_EMULATOR
+    napi_property_descriptor mcSubDesc[] = {
+        DECLARE_NAPI_FUNCTION("authenticateSector", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("readSingleBlock", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("writeSingleBlock", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("incrementBlock", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("decrementBlock", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("transferToBlock", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("restoreFromBlock", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getSectorCount", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getBlockCountInSector", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getType", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getTagSize", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("isEmulatedTag", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getBlockIndex", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getSectorIndex", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor mcSubDesc[] = {
         DECLARE_NAPI_FUNCTION("authenticateSector", NapiMifareClassicTag::AuthenticateSector),
         DECLARE_NAPI_FUNCTION("readSingleBlock", NapiMifareClassicTag::ReadSingleBlock),
@@ -632,6 +732,7 @@ napi_value RegisterMifareClassicJSClass(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("getBlockIndex", NapiMifareClassicTag::GetBlockIndex),
         DECLARE_NAPI_FUNCTION("getSectorIndex", NapiMifareClassicTag::GetSectorIndex),
     };
+#endif
     size_t allDescSize = (sizeof(mcSubDesc) / sizeof(mcSubDesc[0]))
         + (sizeof(g_baseClassDesc) / sizeof(g_baseClassDesc[0]));
     napi_property_descriptor allFuncDesc[allDescSize];
@@ -647,11 +748,19 @@ napi_value RegisterMifareClassicJSClass(napi_env env, napi_value exports)
 
 napi_value RegisterMifareUltralightJSClass(napi_env env, napi_value exports)
 {
+#ifdef IS_EMULATOR
+    napi_property_descriptor muSubDesc[] = {
+        DECLARE_NAPI_FUNCTION("readMultiplePages", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("writeSinglePage", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getType", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor muSubDesc[] = {
         DECLARE_NAPI_FUNCTION("readMultiplePages", NapiMifareUltralightTag::ReadMultiplePages),
         DECLARE_NAPI_FUNCTION("writeSinglePage", NapiMifareUltralightTag::WriteSinglePage),
         DECLARE_NAPI_FUNCTION("getType", NapiMifareUltralightTag::GetType),
     };
+#endif
     size_t allDescSize = (sizeof(muSubDesc) / sizeof(muSubDesc[0]))
         + (sizeof(g_baseClassDesc) / sizeof(g_baseClassDesc[0]));
     napi_property_descriptor allFuncDesc[allDescSize];
@@ -667,10 +776,17 @@ napi_value RegisterMifareUltralightJSClass(napi_env env, napi_value exports)
 
 napi_value RegisterNdefFormatableJSClass(napi_env env, napi_value exports)
 {
+#ifdef IS_EMULATOR
+    napi_property_descriptor formatSubDesc[] = {
+        DECLARE_NAPI_FUNCTION("format", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("formatReadOnly", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor formatSubDesc[] = {
         DECLARE_NAPI_FUNCTION("format", NapiNdefFormatableTag::Format),
         DECLARE_NAPI_FUNCTION("formatReadOnly", NapiNdefFormatableTag::FormatReadOnly),
     };
+#endif
     size_t allDescSize = (sizeof(formatSubDesc) / sizeof(formatSubDesc[0]))
         + (sizeof(g_baseClassDesc) / sizeof(g_baseClassDesc[0]));
     napi_property_descriptor allFuncDesc[allDescSize];
@@ -686,9 +802,15 @@ napi_value RegisterNdefFormatableJSClass(napi_env env, napi_value exports)
 
 napi_value RegisterBarcodeTagJSClass(napi_env env, napi_value exports)
 {
+#ifdef IS_EMULATOR
+    napi_property_descriptor barcodeTagDesc[] = {
+        DECLARE_NAPI_FUNCTION("getBarcode", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor barcodeTagDesc[] = {
         DECLARE_NAPI_FUNCTION("getBarcode", NapiTagBarcode::GetBarcode),
     };
+#endif
     size_t allDescSize = (sizeof(barcodeTagDesc) / sizeof(barcodeTagDesc[0]))
         + (sizeof(g_baseClassDesc) / sizeof(g_baseClassDesc[0]));
     napi_property_descriptor allFuncDesc[allDescSize];
@@ -974,6 +1096,48 @@ static napi_value InitJs(napi_env env, napi_value exports)
     // register namespace 'ndef' functions
     RegisterNdefStaticFunctions(env, exports);
 
+#ifdef IS_EMULATOR
+    napi_property_descriptor desc[] = {
+        DECLARE_NAPI_FUNCTION("getNfcATag", EmulatorNotSupport), // deprecated since 9
+        DECLARE_NAPI_FUNCTION("getNfcA", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getNfcBTag", EmulatorNotSupport), // deprecated since 9
+        DECLARE_NAPI_FUNCTION("getNfcB", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getNfcFTag", EmulatorNotSupport), // deprecated since 9
+        DECLARE_NAPI_FUNCTION("getNfcF", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getNfcVTag", EmulatorNotSupport), // deprecated since 9
+        DECLARE_NAPI_FUNCTION("getNfcV", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getIsoDep", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getNdef", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getMifareClassic", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getMifareUltralight", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getNdefFormatable", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getBarcodeTag", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getTagInfo", EmulatorNotSupport),
+        DECLARE_NAPI_STATIC_PROPERTY("NFC_A", GetNapiValue(env, static_cast<int32_t>(TagTechnology::NFC_A_TECH))),
+        DECLARE_NAPI_STATIC_PROPERTY("NFC_B", GetNapiValue(env, static_cast<int32_t>(TagTechnology::NFC_B_TECH))),
+        DECLARE_NAPI_STATIC_PROPERTY("ISO_DEP",
+            GetNapiValue(env, static_cast<int32_t>(TagTechnology::NFC_ISODEP_TECH))),
+        DECLARE_NAPI_STATIC_PROPERTY("NFC_F", GetNapiValue(env, static_cast<int32_t>(TagTechnology::NFC_F_TECH))),
+        DECLARE_NAPI_STATIC_PROPERTY("NFC_V", GetNapiValue(env, static_cast<int32_t>(TagTechnology::NFC_V_TECH))),
+        DECLARE_NAPI_STATIC_PROPERTY("NDEF", GetNapiValue(env, static_cast<int32_t>(TagTechnology::NFC_NDEF_TECH))),
+        DECLARE_NAPI_STATIC_PROPERTY("MIFARE_CLASSIC",
+            GetNapiValue(env, static_cast<int32_t>(TagTechnology::NFC_MIFARE_CLASSIC_TECH))),
+        DECLARE_NAPI_STATIC_PROPERTY("MIFARE_ULTRALIGHT",
+            GetNapiValue(env, static_cast<int32_t>(TagTechnology::NFC_MIFARE_ULTRALIGHT_TECH))),
+        DECLARE_NAPI_STATIC_PROPERTY("NFC_BARCODE",
+            GetNapiValue(env, static_cast<int32_t>(TagTechnology::NFC_BARCODE))),
+        DECLARE_NAPI_STATIC_PROPERTY("NDEF_FORMATABLE",
+            GetNapiValue(env, static_cast<int32_t>(TagTechnology::NFC_NDEF_FORMATABLE_TECH))),
+        DECLARE_NAPI_STATIC_PROPERTY("RTD_TEXT", GetNapiValue(env, HEX_RTD_TYPE.at(NdefMessage::EmRtdType::RTD_TEXT))),
+        DECLARE_NAPI_STATIC_PROPERTY("RTD_URI", GetNapiValue(env, HEX_RTD_TYPE.at(NdefMessage::EmRtdType::RTD_URI))),
+        DECLARE_NAPI_STATIC_PROPERTY("SKIP_NDEF",
+            GetNapiValue(env, static_cast<int32_t>(TagTechnology::NFC_SKIP_NDEF_CHECK_TECH))),
+        DECLARE_NAPI_FUNCTION("registerForegroundDispatch", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("unregisterForegroundDispatch", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("on", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("off", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor desc[] = {
         DECLARE_NAPI_FUNCTION("getNfcATag", GetNfcATag), // deprecated since 9
         DECLARE_NAPI_FUNCTION("getNfcA", GetNfcATag),
@@ -1014,6 +1178,7 @@ static napi_value InitJs(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("on", On),
         DECLARE_NAPI_FUNCTION("off", Off),
     };
+#endif
 
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(napi_property_descriptor), desc));
     return exports;

@@ -26,6 +26,9 @@ ohos_shared_library("tag") {
   }
   branch_protector_ret = "pac_ret"
   defines = [ "DEBUG" ]
+  if (is_emulator) {
+    defines += [ "IS_EMULATOR" ]
+  }
   install_enable = true
   include_dirs = [
     "$NFC_DIR/interfaces/inner_api/common",
