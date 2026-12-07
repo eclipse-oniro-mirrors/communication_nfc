@@ -32,7 +32,7 @@ const static int BUSI_ERR_PERM = 201; // Permission denied.
 const static int BUSI_ERR_NOT_SYSTEM_APP = 202; // not system app.
 const static int BUSI_ERR_PARAM = 401; // The parameter check failed.
 const static int BUSI_ERR_CAPABILITY = 801; // Capability not supported.
-const static int BUSI_ERR_EMULATOR = 804; // The capability is not supported on the emulator at this time.
+constexpr int BUSI_ERR_EMULATOR = 804; // The capability is not supported on the emulator at this time.
 
 const static int BUSI_ERR_TAG_STATE_INVALID = 3100201; // nfc tag state invalid.
 const static int BUSI_ERR_ELEMENT_STATE_INVALID = 3100202; // The element state is invalid.

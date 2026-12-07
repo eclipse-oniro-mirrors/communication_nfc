@@ -26,7 +26,7 @@ namespace KITS {
 const static int BUSI_ERR_PERM = 201; // Permission denied.
 const static int BUSI_ERR_PARAM = 401; // The parameter check failed.
 const static int BUSI_ERR_CAPABILITY = 801; // Capability not supported.
-const static int BUSI_ERR_EMULATOR = 804; // The capability is not supported on the emulator at this time.
+constexpr int BUSI_ERR_EMULATOR = 804; // The capability is not supported on the emulator at this time.
 const static int BUSI_ERR_NFC_STATE_INVALID = 3100101; // nfc state is abnormal.
 
 napi_value CreateUndefined(napi_env env);
