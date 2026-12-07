@@ -952,8 +952,7 @@ HWTEST_F(NfcServiceTest, NotifyMessageToVendor002, TestSize.Level1)
 HWTEST_F(NfcServiceTest, GetUnloadNfcSaTimeout002, TestSize.Level1)
 {
     std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
-    nfcService->nciNfccProxy_ =
-        std::shared_ptr<NCI::INciNfccInterface>(new MockNciNfccForServiceTest("5000"));
+    nfcService->nciNfccProxy_ = std::make_shared<MockNciNfccForServiceTest>("5000");
     uint32_t ret = nfcService->GetUnloadNfcSaTimeout();
     ASSERT_TRUE(ret == 5000);
 }
@@ -966,8 +965,7 @@ HWTEST_F(NfcServiceTest, GetUnloadNfcSaTimeout002, TestSize.Level1)
 HWTEST_F(NfcServiceTest, GetUnloadNfcSaTimeout003, TestSize.Level1)
 {
     std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
-    nfcService->nciNfccProxy_ =
-        std::shared_ptr<NCI::INciNfccInterface>(new MockNciNfccForServiceTest("abc"));
+    nfcService->nciNfccProxy_ = std::make_shared<MockNciNfccForServiceTest>("abc");
     uint32_t ret = nfcService->GetUnloadNfcSaTimeout();
     ASSERT_TRUE(ret == TIMEOUT_UNLOAD_NFC_SA);
 }

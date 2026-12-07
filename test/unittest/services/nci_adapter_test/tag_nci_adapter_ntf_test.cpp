@@ -460,6 +460,20 @@ HWTEST_F(TagNciAdapterNtfTest, GetTechFromData001, TestSize.Level1)
     ASSERT_TRUE(common.tagTechList_.size() == 1);
     ASSERT_TRUE(common.tagTechList_[0] == NCI::TagNciAdapterCommon::TARGET_TYPE_ISO14443_3B);
     ResetCommonTagData();
+}
+
+/**
+ * @tc.name: GetTechFromData002
+ * @tc.desc: Test TagNciAdapterNtf GetTechFromData with felica and iso-dep protocols.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagNciAdapterNtfTest, GetTechFromData002, TestSize.Level1)
+{
+    NCI::TagNciAdapterNtf &instance = NCI::TagNciAdapterNtf::GetInstance();
+    NCI::TagNciAdapterCommon &common = NCI::TagNciAdapterCommon::GetInstance();
+    tNFA_ACTIVATED activated {};
+    activated.activate_ntf.rf_disc_id = 1;
+    ResetCommonTagData();
     activated.activate_ntf.protocol = NCI_PROTOCOL_T3T;
     activated.activate_ntf.rf_tech_param.mode = NCI_DISCOVERY_TYPE_POLL_F;
     instance.GetTechFromData(activated);
@@ -478,6 +492,20 @@ HWTEST_F(TagNciAdapterNtfTest, GetTechFromData001, TestSize.Level1)
     instance.GetTechFromData(activated);
     ASSERT_TRUE(common.tagTechList_.size() == 2);
     ASSERT_TRUE(common.tagTechList_[1] == NCI::TagNciAdapterCommon::TARGET_TYPE_ISO14443_3B);
+    ResetCommonTagData();
+}
+
+/**
+ * @tc.name: GetTechFromData003
+ * @tc.desc: Test TagNciAdapterNtf GetTechFromData with 15693 mifare and unknown protocols.
+ * @tc.type: FUNC
+ */
+HWTEST_F(TagNciAdapterNtfTest, GetTechFromData003, TestSize.Level1)
+{
+    NCI::TagNciAdapterNtf &instance = NCI::TagNciAdapterNtf::GetInstance();
+    NCI::TagNciAdapterCommon &common = NCI::TagNciAdapterCommon::GetInstance();
+    tNFA_ACTIVATED activated {};
+    activated.activate_ntf.rf_disc_id = 1;
     ResetCommonTagData();
     activated.activate_ntf.protocol = NCI_PROTOCOL_15693;
     activated.activate_ntf.rf_tech_param.mode = NCI_DISCOVERY_TYPE_POLL_V;

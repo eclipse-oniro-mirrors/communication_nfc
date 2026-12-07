@@ -42,7 +42,7 @@ using namespace OHOS::NFC;
 std::vector<int> tagTechList = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9};
 std::vector<int> tagRfDiscIdList = {0, 1, 2};
 std::vector<int> tagActivatedProtocols = {0x04};
-std::string tagUid = "5B7FCFA9";
+std::string g_testTagUid = "5B7FCFA9";
 std::vector<std::string> tagPollBytes = {"00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "0A", "0B",
     "0C", "0D", "0E", "0F", "10", "11"};
 std::vector<std::string> tagActivatedBytes = tagPollBytes;
@@ -421,7 +421,7 @@ HWTEST_F(TagDispatcherTest, DispatchAbilitySingleApp001, TestSize.Level1)
     tagTechExtras.push_back(tagTechExtrasData);
     tagTechExtras.push_back(isoDepExtrasData);
     int tagRfDiscId = TEST_INDEX_2;
-    std::shared_ptr<KITS::TagInfo> tagInfo = std::make_shared<KITS::TagInfo>(tagTechList, tagTechExtras, tagUid,
+    std::shared_ptr<KITS::TagInfo> tagInfo = std::make_shared<KITS::TagInfo>(tagTechList, tagTechExtras, g_testTagUid,
         tagRfDiscId, nullptr);
     std::shared_ptr<NFC::TAG::TagAbilityDispatcher> tagAbilityDispatcher =
         std::make_shared<NFC::TAG::TagAbilityDispatcher>();
@@ -460,7 +460,7 @@ HWTEST_F(TagDispatcherTest, DispatchAbilityMultiApp001, TestSize.Level1)
     tagTechExtras.push_back(tagTechExtrasData);
     tagTechExtras.push_back(isoDepExtrasData);
     int tagRfDiscId = TEST_INDEX_2;
-    std::shared_ptr<KITS::TagInfo> tagInfo = std::make_shared<KITS::TagInfo>(tagTechList, tagTechExtras, tagUid,
+    std::shared_ptr<KITS::TagInfo> tagInfo = std::make_shared<KITS::TagInfo>(tagTechList, tagTechExtras, g_testTagUid,
         tagRfDiscId, nullptr);
     std::shared_ptr<NFC::TAG::TagAbilityDispatcher> tagAbilityDispatcher =
         std::make_shared<NFC::TAG::TagAbilityDispatcher>();
