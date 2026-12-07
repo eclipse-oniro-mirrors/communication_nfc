@@ -60,7 +60,7 @@
             "name":"TransportCardText",
             "value":"%s. Баланс: ¥%.2f",
             "attr":{
-                "priority":"translate"
+                "priority":"LT"
             }
         },
         {

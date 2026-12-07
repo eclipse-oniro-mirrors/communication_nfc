@@ -32,7 +32,7 @@
             "name":"TransportCardText",
             "value":"%s. Solde : %.2f RMB",
             "attr":{
-                "priority":"translate"
+                "priority":"LT"
             }
         },
         {

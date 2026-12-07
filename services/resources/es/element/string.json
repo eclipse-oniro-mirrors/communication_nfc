@@ -32,7 +32,7 @@
             "name":"TransportCardText",
             "value":"%s. Saldo: %.2f CNY",
             "attr":{
-                "priority":"translate"
+                "priority":"LT"
             }
         },
         {
