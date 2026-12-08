@@ -462,9 +462,8 @@ void CeService::SearchElementByAid(const std::string &aid, ElementName &aidEleme
     InfoLog("Found too many applications");
     for (const AppDataParser::HceAppAidInfo &hceApp : hceApps) {
         ElementName elementName = hceApp.element;
-        InfoLog("BundleName: %{public}s", elementName.GetBundleName().c_str());
-        InfoLog("AbilityName: %{public}s", elementName.GetAbilityName().c_str());
-        InfoLog("appIndex: %{public}d", hceApp.appIndex);
+        InfoLog("BundleName: %{public}s, AbilityName: %{public}s, appIndex: %{public}d",
+                elementName.GetBundleName().c_str(), elementName.GetAbilityName().c_str(), hceApp.appIndex);
 
         bool isForeground = elementName.GetBundleName() == snapshot.foregroundElement.GetBundleName() &&
                            elementName.GetAbilityName() == snapshot.foregroundElement.GetAbilityName();
