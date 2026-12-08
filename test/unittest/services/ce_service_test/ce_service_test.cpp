@@ -898,6 +898,302 @@ HWTEST_F(CeServiceTest, StopHce001, TestSize.Level1)
     bool ret = ceService->StopHce(element, callerToken);
     ASSERT_TRUE(ret);
 }
+
+/**
+ * @tc.name: RegHceCmdCallback002
+ * @tc.desc: Test CeService RegHceCmdCallback with null host card emulation manager.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, RegHceCmdCallback002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = std::make_shared<CeService>(nfcService, nciCeProxy);
+    sptr<KITS::IHceCmdCallback> callback = nullptr;
+    bool res = ceService->RegHceCmdCallback(callback, "", 0);
+    ASSERT_TRUE(res == false);
+    ASSERT_TRUE(ceService->hostCardEmulationManager_ == nullptr);
+}
+
+/**
+ * @tc.name: OnDefaultPaymentServiceChange002
+ * @tc.desc: Test CeService OnDefaultPaymentServiceChange while nfc disabled.
+ * @tc.type: FUNC
+ */HWTEST_F(CeServiceTest, OnDefaultPaymentServiceChange002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    nfcService->Initialize();
+    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
+    ceService.lock()->UpdateDefaultPaymentElement(ElementName("", "aaa", "bbb", ""));
+    ceService.lock()->OnDefaultPaymentServiceChange();
+    ASSERT_TRUE(ceService.lock() != nullptr);
+}
+
+/**
+ * @tc.name: OnDefaultPaymentServiceChange003
+ * @tc.desc: Test CeService OnDefaultPaymentServiceChange while nfc enabled.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, OnDefaultPaymentServiceChange003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    nfcService->Initialize();
+    nfcService->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
+    ceService.lock()->UpdateDefaultPaymentElement(ElementName("", "aaa", "bbb", ""));
+    ceService.lock()->OnDefaultPaymentServiceChange();
+    ASSERT_TRUE(nfcService->GetNfcState() == KITS::STATE_ON);
+    nfcService->nfcState_ = KITS::STATE_OFF;
+}
+
+/**
+ * @tc.name: OnAppAddOrChangeOrRemove009
+ * @tc.desc: Test CeService OnAppAddOrChangeOrRemove removed event of payment bundle.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, OnAppAddOrChangeOrRemove009, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    nfcService->Initialize();
+    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
+    ceService.lock()->UpdateDefaultPaymentElement(ElementName("", "123", "456", ""));
+    std::shared_ptr<EventFwk::CommonEventData> data = std::make_shared<EventFwk::CommonEventData>();
+    AAFwk::Want want;
+    want.SetAction(EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_REMOVED);
+    want.SetElement(ElementName("", "123", "456", "789"));
+    data->SetWant(want);
+    ceService.lock()->OnAppAddOrChangeOrRemove(data);
+    ASSERT_TRUE(ceService.lock() != nullptr);
+}
+
+/**
+ * @tc.name: OnAppAddOrChangeOrRemove010
+ * @tc.desc: Test CeService OnAppAddOrChangeOrRemove added event of payment bundle.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, OnAppAddOrChangeOrRemove010, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    nfcService->Initialize();
+    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
+    ceService.lock()->UpdateDefaultPaymentElement(ElementName("", "123", "456", ""));
+    std::shared_ptr<EventFwk::CommonEventData> data = std::make_shared<EventFwk::CommonEventData>();
+    AAFwk::Want want;
+    want.SetAction(EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_ADDED);
+    want.SetElement(ElementName("", "123", "456", "789"));
+    data->SetWant(want);
+    ceService.lock()->OnAppAddOrChangeOrRemove(data);
+    ASSERT_TRUE(ceService.lock() != nullptr);
+}
+
+/**
+ * @tc.name: OnAppAddOrChangeOrRemove011
+ * @tc.desc: Test CeService OnAppAddOrChangeOrRemove other app event in on state.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, OnAppAddOrChangeOrRemove011, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    nfcService->Initialize();
+    nfcService->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
+    ceService.lock()->UpdateDefaultPaymentElement(ElementName("", "123", "456", ""));
+    std::shared_ptr<EventFwk::CommonEventData> data = std::make_shared<EventFwk::CommonEventData>();
+    AAFwk::Want want;
+    want.SetAction(EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_ADDED);
+    want.SetElement(ElementName("", "other", "otherAbility", ""));
+    data->SetWant(want);
+    ceService.lock()->OnAppAddOrChangeOrRemove(data);
+    ASSERT_TRUE(nfcService->GetNfcState() == KITS::STATE_ON);
+    nfcService->nfcState_ = KITS::STATE_OFF;
+}
+
+/**
+ * @tc.name: GetDefaultPaymentType002
+ * @tc.desc: Test CeService GetDefaultPaymentType with uninstalled bundle.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, GetDefaultPaymentType002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = std::make_shared<CeService>(nfcService, nciCeProxy);
+    ceService->UpdateDefaultPaymentElement(ElementName("", "x", "y", ""));
+    ceService->UpdateDefaultPaymentBundleInstalledStatus(false);
+    KITS::DefaultPaymentType type = ceService->GetDefaultPaymentType();
+    ASSERT_TRUE(type == KITS::DefaultPaymentType::TYPE_UNINSTALLED);
+}
+
+/**
+ * @tc.name: GetDefaultPaymentType003
+ * @tc.desc: Test CeService GetDefaultPaymentType with null ce proxy.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, GetDefaultPaymentType003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = std::make_shared<CeService>(nfcService, nciCeProxy);
+    ceService->UpdateDefaultPaymentElement(ElementName("", "x", "y", ""));
+    ceService->UpdateDefaultPaymentBundleInstalledStatus(true);
+    KITS::DefaultPaymentType type = ceService->GetDefaultPaymentType();
+    ASSERT_TRUE(type == KITS::DefaultPaymentType::TYPE_UNINSTALLED);
+}
+
+/**
+ * @tc.name: GetDefaultPaymentType004
+ * @tc.desc: Test CeService GetDefaultPaymentType fallback to ese.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, GetDefaultPaymentType004, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    nfcService->Initialize();
+    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
+    ceService.lock()->UpdateDefaultPaymentElement(ElementName("", "xyz", "y", ""));
+    ceService.lock()->UpdateDefaultPaymentBundleInstalledStatus(true);
+    KITS::DefaultPaymentType type = ceService.lock()->GetDefaultPaymentType();
+    ASSERT_TRUE(type == KITS::DefaultPaymentType::TYPE_ESE);
+}
+
+/**
+ * @tc.name: UpdateDefaultPaymentType002
+ * @tc.desc: Test CeService UpdateDefaultPaymentType with changed payment type.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, UpdateDefaultPaymentType002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = std::make_shared<CeService>(nfcService, nciCeProxy);
+    ceService->UpdateDefaultPaymentElement(ElementName("", "x", "y", ""));
+    bool ret = ceService->UpdateDefaultPaymentType();
+    ASSERT_TRUE(ret == true);
+}
+
+/**
+ * @tc.name: HandleAppStateChanged003
+ * @tc.desc: Test CeService HandleAppStateChanged with foreground state.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, HandleAppStateChanged003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = std::make_shared<CeService>(nfcService, nciCeProxy);
+    ceService->SetHceInfo(ElementName("", "b", "a", ""), std::vector<std::string> {"aid"});
+    ceService->HandleAppStateChanged("b", "a",
+        static_cast<int32_t>(AppExecFwk::ApplicationState::APP_STATE_FOREGROUND));
+    ASSERT_TRUE(ceService != nullptr);
+}
+
+/**
+ * @tc.name: HandleAppStateChanged004
+ * @tc.desc: Test CeService HandleAppStateChanged with background state.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, HandleAppStateChanged004, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = std::make_shared<CeService>(nfcService, nciCeProxy);
+    ceService->SetHceInfo(ElementName("", "b", "a", ""), std::vector<std::string> {"aid"});
+    ceService->HandleAppStateChanged("b", "a", 0);
+    ASSERT_TRUE(ceService != nullptr);
+}
+
+/**
+ * @tc.name: SearchElementByAid003
+ * @tc.desc: Test CeService SearchElementByAid with aid exceeds max length.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, SearchElementByAid003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = std::make_shared<CeService>(nfcService, nciCeProxy);
+    ElementName aidElement;
+    ceService->SearchElementByAid(std::string(129, 'a'), aidElement);
+    ASSERT_TRUE(aidElement.GetBundleName() == "");
+}
+
+/**
+ * @tc.name: SearchElementByAid004
+ * @tc.desc: Test CeService SearchElementByAid return foreground element for dynamic aid.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, SearchElementByAid004, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = std::make_shared<CeService>(nfcService, nciCeProxy);
+    ceService->SetHceInfo(ElementName("", "bundleA", "abilityA", ""), std::vector<std::string> {"aidX"});
+    ElementName aidElement;
+    ceService->SearchElementByAid("aidX", aidElement);
+    ASSERT_TRUE(aidElement.GetBundleName() == "bundleA");
+}
+
+/**
+ * @tc.name: HandleFieldActivated003
+ * @tc.desc: Test CeService HandleFieldActivated with null event handler.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, HandleFieldActivated003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    nfcService->Initialize();
+    nfcService->eventHandler_ = nullptr;
+    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
+    ceService.lock()->HandleFieldActivated();
+    ASSERT_TRUE(nfcService->eventHandler_ == nullptr);
+}
+
+/**
+ * @tc.name: HandleFieldActivated004
+ * @tc.desc: Test CeService HandleFieldActivated reset invalid last field on time.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, HandleFieldActivated004, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    nfcService->Initialize();
+    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
+    ceService.lock()->lastFieldOnTime_ = UINT64_MAX;
+    ceService.lock()->HandleFieldActivated();
+    ASSERT_TRUE(ceService.lock()->lastFieldOnTime_ == 0);
+}
+
+/**
+ * @tc.name: HandleFieldDeactivated003
+ * @tc.desc: Test CeService HandleFieldDeactivated with null event handler.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, HandleFieldDeactivated003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    nfcService->Initialize();
+    nfcService->eventHandler_ = nullptr;
+    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
+    ceService.lock()->HandleFieldDeactivated();
+    ASSERT_TRUE(nfcService->eventHandler_ == nullptr);
+}
+
+/**
+ * @tc.name: StartHce003
+ * @tc.desc: Test CeService StartHce when nfc enabled.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, StartHce003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    nfcService->Initialize();
+    nfcService->nfcState_ = KITS::STATE_ON;
+    std::weak_ptr<CeService> ceService = nfcService->GetCeService();
+    bool res = ceService.lock()->StartHce(ElementName("", "b", "a", ""), std::vector<std::string> {"aid"});
+    ASSERT_TRUE(res == true);
+    nfcService->nfcState_ = KITS::STATE_OFF;
+}
+
 }
 }
 }

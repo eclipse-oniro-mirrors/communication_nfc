@@ -16,6 +16,7 @@
 #define private public
 #define protected public
 
+#include <chrono>
 #include <gtest/gtest.h>
 #include <thread>
 
@@ -456,6 +457,115 @@ HWTEST_F(NfcPublicTest, NfcWatchDog004, TestSize.Level1)
     nfcWatchDog4.Run();
     nfcWatchDog4.Cancel();
     ASSERT_TRUE(nfcWatchDog4.threadName_ == "nfc");
+}
+
+/**
+ * @tc.name: NfcTimer001
+ * @tc.desc: Test NfcTimer Register timer success.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPublicTest, NfcTimer001, TestSize.Level1)
+{
+    uint32_t outTimerId = 0;
+    NfcTimer::GetInstance()->Register([]() {}, outTimerId, NfcTimer::DEFAULT_TIMEROUT);
+    ASSERT_TRUE(outTimerId != 0);
+}
+
+/**
+ * @tc.name: NfcTimer002
+ * @tc.desc: Test NfcTimer UnRegister timer and GetInstance singleton.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPublicTest, NfcTimer002, TestSize.Level1)
+{
+    uint32_t outTimerId = 0;
+    NfcTimer::GetInstance()->Register([]() {}, outTimerId, NfcTimer::DEFAULT_TIMEROUT);
+    NfcTimer::GetInstance()->UnRegister(outTimerId);
+    ASSERT_TRUE(NfcTimer::GetInstance() == NfcTimer::GetInstance());
+}
+
+/**
+ * @tc.name: NfcTimer003
+ * @tc.desc: Test NfcTimer Register twice returns different timer ids.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPublicTest, NfcTimer003, TestSize.Level1)
+{
+    uint32_t outTimerId1 = 0;
+    uint32_t outTimerId2 = 0;
+    NfcTimer::GetInstance()->Register([]() {}, outTimerId1, NfcTimer::DEFAULT_TIMEROUT);
+    NfcTimer::GetInstance()->Register([]() {}, outTimerId2, NfcTimer::DEFAULT_TIMEROUT);
+    ASSERT_TRUE(outTimerId1 != outTimerId2);
+}
+
+/**
+ * @tc.name: NfcWatchDog005
+ * @tc.desc: Test NfcWatchDog MainLoop timeout triggers DoTurnOn abort.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPublicTest, NfcWatchDog005, TestSize.Level1)
+{
+    std::shared_ptr<NCI::INciNfccInterface> nciNfccProxy = std::make_shared<MockNciNfccProxy>();
+    NfcWatchDog nfcWatchDog("DoTurnOn", 100, nciNfccProxy);
+    nfcWatchDog.Run();
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    ASSERT_TRUE(nfcWatchDog.threadName_ == "DoTurnOn");
+}
+
+/**
+ * @tc.name: NfcWatchDog006
+ * @tc.desc: Test NfcWatchDog MainLoop timeout triggers DoTurnOff abort.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPublicTest, NfcWatchDog006, TestSize.Level1)
+{
+    std::shared_ptr<NCI::INciNfccInterface> nciNfccProxy = std::make_shared<MockNciNfccProxy>();
+    NfcWatchDog nfcWatchDog("DoTurnOff", 100, nciNfccProxy);
+    nfcWatchDog.Run();
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    ASSERT_TRUE(nfcWatchDog.threadName_ == "DoTurnOff");
+}
+
+/**
+ * @tc.name: NfcWatchDog007
+ * @tc.desc: Test NfcWatchDog MainLoop timeout triggers nfcProcessEvent abort.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPublicTest, NfcWatchDog007, TestSize.Level1)
+{
+    std::shared_ptr<NCI::INciNfccInterface> nciNfccProxy = std::make_shared<MockNciNfccProxy>();
+    NfcWatchDog nfcWatchDog("nfcProcessEvent", 100, nciNfccProxy);
+    nfcWatchDog.Run();
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    ASSERT_TRUE(nfcWatchDog.threadName_ == "nfcProcessEvent");
+}
+
+/**
+ * @tc.name: NfcWatchDog008
+ * @tc.desc: Test NfcWatchDog MainLoop timeout triggers default abort.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPublicTest, NfcWatchDog008, TestSize.Level1)
+{
+    std::shared_ptr<NCI::INciNfccInterface> nciNfccProxy = std::make_shared<MockNciNfccProxy>();
+    NfcWatchDog nfcWatchDog("nfc", 100, nciNfccProxy);
+    nfcWatchDog.Run();
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    ASSERT_TRUE(nfcWatchDog.threadName_ == "nfc");
+}
+
+/**
+ * @tc.name: NfcWatchDog009
+ * @tc.desc: Test NfcWatchDog MainLoop timeout with nfcc proxy nullptr.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NfcPublicTest, NfcWatchDog009, TestSize.Level1)
+{
+    std::weak_ptr<NCI::INciNfccInterface> nciNfccProxy;
+    NfcWatchDog nfcWatchDog("test", 100, nciNfccProxy);
+    nfcWatchDog.Run();
+    std::this_thread::sleep_for(std::chrono::milliseconds(300));
+    ASSERT_TRUE(nfcWatchDog.threadName_ == "test");
 }
 }
 }

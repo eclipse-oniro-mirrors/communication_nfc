@@ -21,12 +21,27 @@
 
 #include "host_card_emulation_manager.h"
 #include "ce_service.h"
+#include "ihce_cmd_callback.h"
 
 namespace OHOS {
 namespace NFC {
 namespace TEST {
 using namespace testing::ext;
 using namespace OHOS::NFC::KITS;
+
+class HceCmdCallbackForHcmTest : public IHceCmdCallback {
+public:
+    void OnCeApduData(const std::vector<uint8_t> &data) override
+    {
+        (void)data;
+    }
+
+    OHOS::sptr<OHOS::IRemoteObject> AsObject() override
+    {
+        return nullptr;
+    }
+};
+
 class HostCardEmulationManagerTest : public testing::Test {
 public:
     static void SetUpTestCase();
@@ -530,7 +545,6 @@ HWTEST_F(HostCardEmulationManagerTest, DispatchAbilitySingleApp, TestSize.Level1
     ASSERT_TRUE(hostCardEmulationManager != nullptr);
 }
 
-
 /**
  * @tc.name: IsCorrespondentService
  * @tc.desc: Test HostCardEmulationManagerTest IsCorrespondentService.
@@ -546,6 +560,316 @@ HWTEST_F(HostCardEmulationManagerTest, IsCorrespondentService, TestSize.Level1)
     Security::AccessToken::AccessTokenID callerToken = 0;
     hostCardEmulationManager->IsCorrespondentService(callerToken);
     ASSERT_TRUE(hostCardEmulationManager != nullptr);
+}
+
+/**
+ * @tc.name: ParseSelectAid001
+ * @tc.desc: Test HostCardEmulationManager ParseSelectAid with wrong class byte.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, ParseSelectAid001, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    std::vector<uint8_t> data = {0x01, 0xA4, 0x04, 0x00, 0x06, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06};
+    std::string aid = hostCardEmulationManager->ParseSelectAid(data);
+    ASSERT_TRUE(aid == "");
+}
+
+/**
+ * @tc.name: ParseSelectAid002
+ * @tc.desc: Test HostCardEmulationManager ParseSelectAid with unsupported p2 value.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, ParseSelectAid002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    std::vector<uint8_t> data = {0x00, 0xA4, 0x04, 0x01, 0x06, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06};
+    std::string aid = hostCardEmulationManager->ParseSelectAid(data);
+    ASSERT_TRUE(aid == "");
+}
+
+/**
+ * @tc.name: ParseSelectAid003
+ * @tc.desc: Test HostCardEmulationManager ParseSelectAid with zero aid length.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, ParseSelectAid003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    std::vector<uint8_t> data = {0x00, 0xA4, 0x04, 0x00, 0x00};
+    std::string aid = hostCardEmulationManager->ParseSelectAid(data);
+    ASSERT_TRUE(aid == "");
+}
+
+/**
+ * @tc.name: ParseSelectAid004
+ * @tc.desc: Test HostCardEmulationManager ParseSelectAid with length larger than data.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, ParseSelectAid004, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    std::vector<uint8_t> data = {0x00, 0xA4, 0x04, 0x00, 0x08, 0x01, 0x02, 0x03};
+    std::string aid = hostCardEmulationManager->ParseSelectAid(data);
+    ASSERT_TRUE(aid == "");
+}
+
+/**
+ * @tc.name: IsFaServiceConnected002
+ * @tc.desc: Test HostCardEmulationManager IsFaServiceConnected with registered bundle.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, IsFaServiceConnected002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    HostCardEmulationManager::HceCmdRegistryData regData;
+    hostCardEmulationManager->bundleNameToHceCmdRegData_.insert({"b", regData});
+    ElementName aidElement("", "b", "a", "");
+    bool ret = hostCardEmulationManager->IsFaServiceConnected(aidElement);
+    ASSERT_TRUE(ret == true);
+}
+
+/**
+ * @tc.name: ExistService002
+ * @tc.desc: Test HostCardEmulationManager ExistService with null registered callback.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, ExistService002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    hostCardEmulationManager->abilityConnection_->serviceConnected_ = true;
+    HostCardEmulationManager::HceCmdRegistryData regData;
+    hostCardEmulationManager->bundleNameToHceCmdRegData_.insert({"b", regData});
+    ElementName aidElement("", "b", "a", "");
+    bool ret = hostCardEmulationManager->ExistService(aidElement);
+    ASSERT_TRUE(ret == false);
+}
+
+/**
+ * @tc.name: ExistService003
+ * @tc.desc: Test HostCardEmulationManager ExistService with connected element matched.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, ExistService003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    hostCardEmulationManager->abilityConnection_->serviceConnected_ = true;
+    hostCardEmulationManager->abilityConnection_->connectedElement_.SetBundleName("b");
+    hostCardEmulationManager->abilityConnection_->connectedElement_.SetAbilityName("a");
+    HostCardEmulationManager::HceCmdRegistryData regData;
+    regData.callback_ = new HceCmdCallbackForHcmTest();
+    hostCardEmulationManager->bundleNameToHceCmdRegData_.insert({"b", regData});
+    ElementName aidElement("", "b", "a", "");
+    bool ret = hostCardEmulationManager->ExistService(aidElement);
+    ASSERT_TRUE(ret == true);
+}
+
+/**
+ * @tc.name: HandleQueueData002
+ * @tc.desc: Test HostCardEmulationManager HandleQueueData with null connection.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, HandleQueueData002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    hostCardEmulationManager->queueHceData_ = {0x01, 0x02};
+    hostCardEmulationManager->abilityConnection_ = nullptr;
+    hostCardEmulationManager->HandleQueueData();
+    ASSERT_TRUE(hostCardEmulationManager->queueHceData_.size() == 2);
+}
+
+/**
+ * @tc.name: HandleQueueData003
+ * @tc.desc: Test HostCardEmulationManager HandleQueueData send queued data.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, HandleQueueData003, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    hostCardEmulationManager->queueHceData_ = {0x01, 0x02};
+    hostCardEmulationManager->hceState_ = HostCardEmulationManager::WAIT_FOR_SERVICE;
+    hostCardEmulationManager->HandleQueueData();
+    ASSERT_TRUE(hostCardEmulationManager->queueHceData_.empty() == true);
+    hostCardEmulationManager->hceState_ = HostCardEmulationManager::INITIAL_STATE;
+}
+
+/**
+ * @tc.name: HandleQueueDataForFa002
+ * @tc.desc: Test HostCardEmulationManager HandleQueueDataForFa send and clear queue.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, HandleQueueDataForFa002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    hostCardEmulationManager->queueHceData_ = {0x01, 0x02};
+    hostCardEmulationManager->HandleQueueDataForFa("b");
+    ASSERT_TRUE(hostCardEmulationManager->queueHceData_.empty() == true);
+}
+
+/**
+ * @tc.name: SendDataToService002
+ * @tc.desc: Test HostCardEmulationManager SendDataToService with null connection.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, SendDataToService002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    hostCardEmulationManager->abilityConnection_ = nullptr;
+    hostCardEmulationManager->SendDataToService(std::vector<uint8_t> {0x01});
+    ASSERT_TRUE(hostCardEmulationManager != nullptr);
+}
+
+/**
+ * @tc.name: SendDataToFaService002
+ * @tc.desc: Test HostCardEmulationManager SendDataToFaService with null connection.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, SendDataToFaService002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    hostCardEmulationManager->abilityConnection_ = nullptr;
+    hostCardEmulationManager->SendDataToFaService(std::vector<uint8_t> {0x01}, "b");
+    ASSERT_TRUE(hostCardEmulationManager != nullptr);
+}
+
+/**
+ * @tc.name: OnCardEmulationDeactivated002
+ * @tc.desc: Test HostCardEmulationManager OnCardEmulationDeactivated with null connection.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, OnCardEmulationDeactivated002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    hostCardEmulationManager->abilityConnection_ = nullptr;
+    hostCardEmulationManager->OnCardEmulationDeactivated();
+    ASSERT_TRUE(hostCardEmulationManager->abilityConnection_ == nullptr);
+}
+
+/**
+ * @tc.name: DispatchAbilitySingleApp002
+ * @tc.desc: Test HostCardEmulationManager DispatchAbilitySingleApp with null connection.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, DispatchAbilitySingleApp002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    hostCardEmulationManager->abilityConnection_ = nullptr;
+    ElementName element("", "b", "a", "");
+    bool ret = hostCardEmulationManager->DispatchAbilitySingleApp(element);
+    ASSERT_TRUE(ret == false);
+}
+
+/**
+ * @tc.name: DispatchAbilitySingleAppForFaModel002
+ * @tc.desc: Test HostCardEmulationManager DispatchAbilitySingleAppForFaModel with empty element.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, DispatchAbilitySingleAppForFaModel002, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    ElementName element;
+    bool ret = hostCardEmulationManager->DispatchAbilitySingleAppForFaModel(element);
+    ASSERT_TRUE(ret == false);
+}
+
+/**
+ * @tc.name: HandleDataOnW4Select001
+ * @tc.desc: Test HostCardEmulationManager HandleDataOnW4Select queue data.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, HandleDataOnW4Select001, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    hostCardEmulationManager->hceState_ = HostCardEmulationManager::WAIT_FOR_SELECT;
+    ElementName aidElement("", "b", "a", "");
+    std::vector<uint8_t> data = {0x01, 0x02};
+    hostCardEmulationManager->HandleDataOnW4Select("aidX", aidElement, data);
+    ASSERT_TRUE(hostCardEmulationManager->queueHceData_ == data);
+    hostCardEmulationManager->hceState_ = HostCardEmulationManager::INITIAL_STATE;
+}
+
+/**
+ * @tc.name: HandleDataOnDataTransfer001
+ * @tc.desc: Test HostCardEmulationManager HandleDataOnDataTransfer queue data.
+ * @tc.type: FUNC
+ */
+HWTEST_F(HostCardEmulationManagerTest, HandleDataOnDataTransfer001, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = nullptr;
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = nullptr;
+    std::shared_ptr<HostCardEmulationManager> hostCardEmulationManager =
+        std::make_shared<HostCardEmulationManager>(nfcService, nciCeProxy, ceService);
+    hostCardEmulationManager->hceState_ = HostCardEmulationManager::DATA_TRANSFER;
+    ElementName aidElement("", "b", "a", "");
+    std::vector<uint8_t> data = {0x01, 0x02};
+    hostCardEmulationManager->HandleDataOnDataTransfer("aidX", aidElement, data);
+    ASSERT_TRUE(hostCardEmulationManager->queueHceData_ == data);
+    hostCardEmulationManager->hceState_ = HostCardEmulationManager::INITIAL_STATE;
 }
 
 } // namespace TEST

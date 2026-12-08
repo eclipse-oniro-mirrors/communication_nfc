@@ -367,6 +367,184 @@ HWTEST_F(NdefBtDataParserTest, ParseBtHandoverSelect001, TestSize.Level1)
     ndefBtDataParser->ParseBtHandoverSelect(ndef);
     ASSERT_TRUE(ndefBtDataParser != nullptr);
 }
+
+/**
+ * @tc.name: FormatBtMacAddr001
+ * @tc.desc: Test NdefBtDataParser FormatBtMacAddr with too short mac.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, FormatBtMacAddr001, TestSize.Level1)
+{
+    std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
+    std::string ret = ndefBtDataParser->FormatBtMacAddr("AB");
+    ASSERT_TRUE(ret == "");
+}
+
+/**
+ * @tc.name: RevertUuidStr001
+ * @tc.desc: Test NdefBtDataParser RevertUuidStr with odd length uuid.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, RevertUuidStr001, TestSize.Level1)
+{
+    std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
+    std::string ret = ndefBtDataParser->RevertUuidStr("ABC");
+    ASSERT_TRUE(ret == "");
+}
+
+/**
+ * @tc.name: GetUuidFromPayload001
+ * @tc.desc: Test NdefBtDataParser GetUuidFromPayload with unknown uuid type.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, GetUuidFromPayload001, TestSize.Level1)
+{
+    std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
+    uint32_t offset = 0;
+    std::vector<Bluetooth::UUID> ret = ndefBtDataParser->GetUuidFromPayload("01020304", offset, 0x99, 1);
+    ASSERT_TRUE(ret.empty() == true);
+}
+
+/**
+ * @tc.name: ParseBtRecord009
+ * @tc.desc: Test NdefBtDataParser ParseBtRecord parse 32 bit uuid list.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, ParseBtRecord009, TestSize.Level1)
+{
+    std::string payload = "5600BE17010E7F04" + std::string("050401020304");
+    std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
+    std::shared_ptr<BtData> btData = ndefBtDataParser->ParseBtRecord(payload);
+    ASSERT_TRUE(btData != nullptr);
+    ASSERT_TRUE(btData->isValid_ == true);
+    ASSERT_TRUE(btData->uuids_.size() == 1);
+}
+
+/**
+ * @tc.name: ParseBtRecord010
+ * @tc.desc: Test NdefBtDataParser ParseBtRecord parse 128 bit uuid list.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, ParseBtRecord010, TestSize.Level1)
+{
+    std::string payload = "5600BE17010E7F04" + std::string("11060102030405060708090A0B0C0D0E0F10");
+    std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
+    std::shared_ptr<BtData> btData = ndefBtDataParser->ParseBtRecord(payload);
+    ASSERT_TRUE(btData != nullptr);
+    ASSERT_TRUE(btData->isValid_ == true);
+    ASSERT_TRUE(btData->uuids_.size() == 1);
+}
+
+/**
+ * @tc.name: ParseBleRecord002
+ * @tc.desc: Test NdefBtDataParser ParseBleRecord with empty mac address.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, ParseBleRecord002, TestSize.Level1)
+{
+    std::string payload = "071B";
+    std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
+    std::shared_ptr<BtData> btData = ndefBtDataParser->ParseBleRecord(payload);
+    ASSERT_TRUE(btData != nullptr);
+    ASSERT_TRUE(btData->isValid_ == false);
+}
+
+/**
+ * @tc.name: ParseBleRecord003
+ * @tc.desc: Test NdefBtDataParser ParseBleRecord with valid mac address.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, ParseBleRecord003, TestSize.Level1)
+{
+    std::string payload = "0E1B01020304050600AABBCCDDEEFF00";
+    std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
+    std::shared_ptr<BtData> btData = ndefBtDataParser->ParseBleRecord(payload);
+    ASSERT_TRUE(btData != nullptr);
+    ASSERT_TRUE(btData->isValid_ == true);
+    ASSERT_TRUE(btData->name_.empty() == true);
+}
+
+/**
+ * @tc.name: ParseBleRecord004
+ * @tc.desc: Test NdefBtDataParser ParseBleRecord with central only role.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, ParseBleRecord004, TestSize.Level1)
+{
+    std::string payload = "021C01";
+    std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
+    std::shared_ptr<BtData> btData = ndefBtDataParser->ParseBleRecord(payload);
+    ASSERT_TRUE(btData != nullptr);
+    ASSERT_TRUE(btData->isValid_ == false);
+}
+
+/**
+ * @tc.name: ParseBleRecord005
+ * @tc.desc: Test NdefBtDataParser ParseBleRecord parse device name.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, ParseBleRecord005, TestSize.Level1)
+{
+    std::string payload = "020941";
+    std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
+    std::shared_ptr<BtData> btData = ndefBtDataParser->ParseBleRecord(payload);
+    ASSERT_TRUE(btData != nullptr);
+    ASSERT_TRUE(btData->name_ == "A");
+}
+
+/**
+ * @tc.name: ParseBleRecord006
+ * @tc.desc: Test NdefBtDataParser ParseBleRecord with empty name.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, ParseBleRecord006, TestSize.Level1)
+{
+    std::string payload = "0109";
+    std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
+    std::shared_ptr<BtData> btData = ndefBtDataParser->ParseBleRecord(payload);
+    ASSERT_TRUE(btData != nullptr);
+    ASSERT_TRUE(btData->isValid_ == false);
+}
+
+/**
+ * @tc.name: ParseBleRecord007
+ * @tc.desc: Test NdefBtDataParser ParseBleRecord with wrong security manager tk length.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, ParseBleRecord007, TestSize.Level1)
+{
+    std::string payload = "0110";
+    std::shared_ptr<NdefBtDataParser> ndefBtDataParser = std::make_shared<NdefBtDataParser>();
+    std::shared_ptr<BtData> btData = ndefBtDataParser->ParseBleRecord(payload);
+    ASSERT_TRUE(btData != nullptr);
+    ASSERT_TRUE(btData->isValid_ == false);
+}
+
+/**
+ * @tc.name: CheckBtRecord010
+ * @tc.desc: Test NdefBtDataParser CheckBtRecord with empty record payload.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, CheckBtRecord010, TestSize.Level1)
+{
+    std::string msg = "D220006170706C69636174696F6E2F766E642E626C7565746F6F74682E65702E6F6F62";
+    std::shared_ptr<BtData> btData = NdefBtDataParser::CheckBtRecord(msg);
+    ASSERT_TRUE(btData != nullptr);
+    ASSERT_TRUE(btData->isValid_ == false);
+}
+
+/**
+ * @tc.name: CheckBtRecord011
+ * @tc.desc: Test NdefBtDataParser CheckBtRecord handover select without bt record.
+ * @tc.type: FUNC
+ */
+HWTEST_F(NdefBtDataParserTest, CheckBtRecord011, TestSize.Level1)
+{
+    std::string msg = "D1020548730000000000";
+    std::shared_ptr<BtData> btData = NdefBtDataParser::CheckBtRecord(msg);
+    ASSERT_TRUE(btData != nullptr);
+    ASSERT_TRUE(btData->isValid_ == false);
+}
 } // namespace TEST
 } // namespace TAG
 } // namespace NFC
