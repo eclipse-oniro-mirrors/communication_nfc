@@ -14,6 +14,7 @@
  */
 #ifndef NFC_SERVICE_H
 #define NFC_SERVICE_H
+#include <atomic>
 #include <future>
 #include <mutex>
 #include "access_token.h"
@@ -150,7 +151,7 @@ private:
     std::shared_ptr<TAG::TagDispatcher> tagDispatcher_ {};
     OHOS::sptr<NfcControllerImpl> nfcControllerImpl_ {};
     // save current state.
-    volatile int nfcState_;
+    std::atomic<int> nfcState_;
     // save screen state
     int screenState_ {};
     // current polling params

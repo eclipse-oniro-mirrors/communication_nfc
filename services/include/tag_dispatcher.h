@@ -76,6 +76,7 @@ private:
     // ndef message
     std::string lastNdefMsg_ {};
     sptr<INdefMsgCallback> ndefCb_;
+    std::mutex ndefCbMutex_ {};
 
     std::shared_ptr<IsodepCardHandler> isodepCardHandler_ {};
 

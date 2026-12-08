@@ -66,10 +66,16 @@ std::shared_ptr<NfcPollingParams> NfcPollingManager::GetCurrentParameters()
 
 std::shared_ptr<NfcPollingParams> NfcPollingManager::GetPollingParameters()
 {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return GetPollingParametersLocked();
+}
+
+std::shared_ptr<NfcPollingParams> NfcPollingManager::GetPollingParametersLocked()
+{
     // Recompute polling parameters based on screen state
     std::shared_ptr<NfcPollingParams> params = std::make_shared<NfcPollingParams>();
 
-    if (readerModeData_->isEnabled_) {
+    if ((readerModeData_ != nullptr) && readerModeData_->isEnabled_) {
         params->SetTechMask(readerModeData_->techMask_);
         params->SetEnableReaderMode(true);
     } else {
@@ -96,7 +102,7 @@ void NfcPollingManager::StartPollingLoop(bool force)
     NfcWatchDog pollingWatchDog("StartPollingLoop", WAIT_MS_SET_ROUTE, nciNfccProxy_);
     pollingWatchDog.Run();
     // Compute new polling parameters
-    std::shared_ptr<NfcPollingParams> newParams = GetPollingParameters();
+    std::shared_ptr<NfcPollingParams> newParams = GetPollingParametersLocked();
     InfoLog("newParams: %{public}s", newParams->ToString().c_str());
     InfoLog("currParams: %{public}s", currPollingParams_->ToString().c_str());
     auto nciNfccProxyPtr = nciNfccProxy_.lock();
@@ -336,7 +342,14 @@ bool NfcPollingManager::DisableReaderMode(const AppExecFwk::ElementName &element
 
 bool NfcPollingManager::DisableReaderModeByDeathRcpt()
 {
-    return DisableReaderMode(readerModeData_->element_);
+    AppExecFwk::ElementName element;
+    {
+        std::lock_guard<std::mutex> lock(mutex_);
+        if (readerModeData_ != nullptr) {
+            element = readerModeData_->element_;
+        }
+    }
+    return DisableReaderMode(element);
 }
 
 bool NfcPollingManager::IsReaderModeEnabled()

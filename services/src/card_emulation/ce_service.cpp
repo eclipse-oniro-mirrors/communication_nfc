@@ -39,8 +39,13 @@ CeService::CeService(std::weak_ptr<NfcService> nfcService, std::weak_ptr<NCI::IN
 
 {
     Uri nfcDefaultPaymentApp(KITS::NFC_DATA_URI_PAYMENT_DEFAULT_APP);
+    ElementName defaultPaymentElement;
     DelayedSingleton<SettingDataShareImpl>::GetInstance()->GetElementName(
-        nfcDefaultPaymentApp, KITS::DATA_SHARE_KEY_NFC_PAYMENT_DEFAULT_APP, defaultPaymentElement_);
+        nfcDefaultPaymentApp, KITS::DATA_SHARE_KEY_NFC_PAYMENT_DEFAULT_APP, defaultPaymentElement);
+    {
+        std::lock_guard<std::mutex> lock(configRoutingMutex_);
+        defaultPaymentElement_ = defaultPaymentElement;
+    }
 
     appStateObserver_ = std::make_shared<AppStateObserver>(this);
     DebugLog("CeService constructor end");
@@ -50,17 +55,30 @@ CeService::~CeService()
 {
     hostCardEmulationManager_ = nullptr;
     aidToAidEntry_.clear();
-    foregroundElement_.SetBundleName("");
-    foregroundElement_.SetAbilityName("");
-    foregroundElement_.SetDeviceID("");
-    foregroundElement_.SetModuleName("");
-    defaultPaymentElement_.SetBundleName("");
-    defaultPaymentElement_.SetAbilityName("");
-    defaultPaymentElement_.SetDeviceID("");
-    defaultPaymentElement_.SetModuleName("");
+    {
+        std::lock_guard<std::mutex> lock(configRoutingMutex_);
+        foregroundElement_.SetBundleName("");
+        foregroundElement_.SetAbilityName("");
+        foregroundElement_.SetDeviceID("");
+        foregroundElement_.SetModuleName("");
+        defaultPaymentElement_.SetBundleName("");
+        defaultPaymentElement_.SetAbilityName("");
+        defaultPaymentElement_.SetDeviceID("");
+        defaultPaymentElement_.SetModuleName("");
+    }
     initDefaultPaymentAppDone_ = false;
     dynamicAids_.clear();
     DebugLog("CeService deconstructor end");
+}
+
+CeService::ElementSnapshot CeService::GetElementSnapshot()
+{
+    ElementSnapshot snapshot;
+    std::lock_guard<std::mutex> lock(configRoutingMutex_);
+    snapshot.defaultElement = defaultPaymentElement_;
+    snapshot.defaultInstalled = defaultPaymentBundleInstalled_;
+    snapshot.foregroundElement = foregroundElement_;
+    return snapshot;
 }
 
 void CeService::PublishFieldOnOrOffCommonEvent(bool isFieldOn)
@@ -98,8 +116,9 @@ bool CeService::UnRegAllCallback(Security::AccessToken::AccessTokenID callerToke
 
 bool CeService::IsDefaultService(const ElementName &element, const std::string &type)
 {
-    return type == KITS::TYPE_PAYMENT && element.GetBundleName() == defaultPaymentElement_.GetBundleName() &&
-           element.GetAbilityName() == defaultPaymentElement_.GetAbilityName();
+    ElementSnapshot snapshot = GetElementSnapshot();
+    return type == KITS::TYPE_PAYMENT && element.GetBundleName() == snapshot.defaultElement.GetBundleName() &&
+           element.GetAbilityName() == snapshot.defaultElement.GetAbilityName();
 }
 
 bool CeService::SendHostApduData(const std::string &hexCmdData, bool raw, std::string &hexRespData,
@@ -164,7 +183,9 @@ void CeService::HandleAppStateChanged(const std::string &bundleName, const std::
         return;
     }
 
-    if (bundleName != foregroundElement_.GetBundleName() || abilityName != foregroundElement_.GetAbilityName()) {
+    ElementSnapshot snapshot = GetElementSnapshot();
+    if (bundleName != snapshot.foregroundElement.GetBundleName() ||
+        abilityName != snapshot.foregroundElement.GetAbilityName()) {
         DebugLog("OnForegroundApplicationChanged not equal to the foreground element, no need to handle.");
         return;
     }
@@ -235,7 +256,8 @@ void CeService::OnDefaultPaymentServiceChange()
     Uri nfcDefaultPaymentApp(KITS::NFC_DATA_URI_PAYMENT_DEFAULT_APP);
     DelayedSingleton<SettingDataShareImpl>::GetInstance()->GetElementName(
         nfcDefaultPaymentApp, KITS::DATA_SHARE_KEY_NFC_PAYMENT_DEFAULT_APP, newElement);
-    if (newElement.GetURI() == defaultPaymentElement_.GetURI()) {
+    ElementSnapshot snapshot = GetElementSnapshot();
+    if (newElement.GetURI() == snapshot.defaultElement.GetURI()) {
         InfoLog("OnDefaultPaymentServiceChange: payment service not change");
         return;
     }
@@ -250,8 +272,8 @@ void CeService::OnDefaultPaymentServiceChange()
         return;
     }
     nfcServicePtr->NotifyMessageToVendor(KITS::DEF_PAYMENT_APP_CHANGE_KEY, newElement.GetBundleName());
-    ExternalDepsProxy::GetInstance().WriteDefaultPaymentAppChangeHiSysEvent(defaultPaymentElement_.GetBundleName(),
-                                                                            newElement.GetBundleName());
+    ExternalDepsProxy::GetInstance().WriteDefaultPaymentAppChangeHiSysEvent(
+        snapshot.defaultElement.GetBundleName(), newElement.GetBundleName());
     UpdateDefaultPaymentElement(newElement);
     InfoLog("OnDefaultPaymentServiceChange: refresh route table");
     ConfigRoutingAndCommit();
@@ -267,30 +289,31 @@ void CeService::OnAppAddOrChangeOrRemove(std::shared_ptr<EventFwk::CommonEventDa
     std::string action = data->GetWant().GetAction();
     ElementName element = data->GetWant().GetElement();
     std::string bundleName = element.GetBundleName();
+    ElementSnapshot snapshot = GetElementSnapshot();
 
     InfoLog("OnAppAddOrChangeOrRemove: change bundleName %{public}s, default payment bundle name %{public}s, "
             "installed status %{public}d",
-            bundleName.c_str(), defaultPaymentElement_.GetBundleName().c_str(),
-            defaultPaymentBundleInstalled_);
+            bundleName.c_str(), snapshot.defaultElement.GetBundleName().c_str(),
+            snapshot.defaultInstalled);
 
     auto nfcServicePtr = nfcService_.lock();
     if (nfcServicePtr == nullptr) {
         ErrorLog("nfcService_ is nullptr");
         return;
     }
-    if (bundleName == defaultPaymentElement_.GetBundleName() &&
+    if (bundleName == snapshot.defaultElement.GetBundleName() &&
         action == EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_REMOVED) {
         UpdateDefaultPaymentBundleInstalledStatus(false);
         ExternalDepsProxy::GetInstance().WriteDefaultPaymentAppChangeHiSysEvent(
-            defaultPaymentElement_.GetBundleName(), APP_REMOVED);
+            snapshot.defaultElement.GetBundleName(), APP_REMOVED);
         nfcServicePtr->NotifyMessageToVendor(KITS::DEF_PAYMENT_APP_REMOVED_KEY, bundleName);
     }
 
-    if (bundleName == defaultPaymentElement_.GetBundleName() &&
+    if (bundleName == snapshot.defaultElement.GetBundleName() &&
         action == EventFwk::CommonEventSupport::COMMON_EVENT_PACKAGE_ADDED) {
         UpdateDefaultPaymentBundleInstalledStatus(true);
         ExternalDepsProxy::GetInstance().WriteDefaultPaymentAppChangeHiSysEvent(
-            defaultPaymentElement_.GetBundleName(), APP_ADDED);
+            snapshot.defaultElement.GetBundleName(), APP_ADDED);
         nfcServicePtr->NotifyMessageToVendor(KITS::DEF_PAYMENT_APP_ADDED_KEY, bundleName);
     }
 
@@ -345,14 +368,15 @@ void CeService::UpdateDefaultPaymentElement(const ElementName &element)
 }
 KITS::DefaultPaymentType CeService::GetDefaultPaymentType()
 {
+    ElementSnapshot snapshot = GetElementSnapshot();
     InfoLog("GetDefaultPaymentType: default payment bundle name %{public}s, "
             "installed status %{public}d",
-            defaultPaymentElement_.GetBundleName().c_str(), defaultPaymentBundleInstalled_);
+            snapshot.defaultElement.GetBundleName().c_str(), snapshot.defaultInstalled);
 
-    if (defaultPaymentElement_.GetBundleName().empty()) {
+    if (snapshot.defaultElement.GetBundleName().empty()) {
         return KITS::DefaultPaymentType::TYPE_EMPTY;
     }
-    if (!defaultPaymentBundleInstalled_) {
+    if (!snapshot.defaultInstalled) {
         return KITS::DefaultPaymentType::TYPE_UNINSTALLED;
     }
     auto nciCeProxyPtr = nciCeProxy_.lock();
@@ -360,13 +384,13 @@ KITS::DefaultPaymentType CeService::GetDefaultPaymentType()
         ErrorLog("nciCeProxy is nullptr");
         return KITS::DefaultPaymentType::TYPE_UNINSTALLED;
     }
-    if (defaultPaymentElement_.GetBundleName() == nciCeProxyPtr->GetSimVendorBundleName()) {
+    if (snapshot.defaultElement.GetBundleName() == nciCeProxyPtr->GetSimVendorBundleName()) {
         return KITS::DefaultPaymentType::TYPE_UICC;
     }
-    if (ExternalDepsProxy::GetInstance().IsHceApp(defaultPaymentElement_)) {
+    if (ExternalDepsProxy::GetInstance().IsHceApp(snapshot.defaultElement)) {
         return KITS::DefaultPaymentType::TYPE_HCE;
     }
-    if (ExternalDepsProxy::GetInstance().IsOffhostAndSecureElementIsSIM(defaultPaymentElement_)) {
+    if (ExternalDepsProxy::GetInstance().IsOffhostAndSecureElementIsSIM(snapshot.defaultElement)) {
         return KITS::DefaultPaymentType::TYPE_UICC;
     }
 
@@ -414,11 +438,12 @@ void CeService::SearchElementByAid(const std::string &aid, ElementName &aidEleme
         InfoLog("The length of aid is out of MAX_AID_LENGTH.aid.size is: %{public}lu", aid.size());
         return;
     }
+    ElementSnapshot snapshot = GetElementSnapshot();
     // find dynamic aid
-    if (IsDynamicAid(aid) && !foregroundElement_.GetBundleName().empty()) {
+    if (IsDynamicAid(aid) && !snapshot.foregroundElement.GetBundleName().empty()) {
         InfoLog("is foreground element");
-        aidElement.SetBundleName(foregroundElement_.GetBundleName());
-        aidElement.SetAbilityName(foregroundElement_.GetAbilityName());
+        aidElement.SetBundleName(snapshot.foregroundElement.GetBundleName());
+        aidElement.SetAbilityName(snapshot.foregroundElement.GetAbilityName());
         return;
     }
     std::vector<AppDataParser::HceAppAidInfo> hceApps;
@@ -437,14 +462,13 @@ void CeService::SearchElementByAid(const std::string &aid, ElementName &aidEleme
     InfoLog("Found too many applications");
     for (const AppDataParser::HceAppAidInfo &hceApp : hceApps) {
         ElementName elementName = hceApp.element;
-        InfoLog("BundleName: %{public}s", elementName.GetBundleName().c_str());
-        InfoLog("AbilityName: %{public}s", elementName.GetAbilityName().c_str());
-        InfoLog("appIndex: %{public}d", hceApp.appIndex);
+        InfoLog("BundleName: %{public}s, AbilityName: %{public}s, appIndex: %{public}d",
+                elementName.GetBundleName().c_str(), elementName.GetAbilityName().c_str(), hceApp.appIndex);
 
-        bool isForeground = elementName.GetBundleName() == foregroundElement_.GetBundleName() &&
-                           elementName.GetAbilityName() == foregroundElement_.GetAbilityName();
-        bool isDefaultPayment = elementName.GetBundleName() == defaultPaymentElement_.GetBundleName() &&
-                                elementName.GetAbilityName() == defaultPaymentElement_.GetAbilityName();
+        bool isForeground = elementName.GetBundleName() == snapshot.foregroundElement.GetBundleName() &&
+                           elementName.GetAbilityName() == snapshot.foregroundElement.GetAbilityName();
+        bool isDefaultPayment = elementName.GetBundleName() == snapshot.defaultElement.GetBundleName() &&
+                                elementName.GetAbilityName() == snapshot.defaultElement.GetAbilityName();
         if (isForeground) {
             // is foregroud, resolved
             InfoLog("is foreground element");
@@ -586,7 +610,9 @@ void CeService::Initialize()
     }
     auto nfcServicePtr = nfcService_.lock();
     if (nfcServicePtr != nullptr) {
-        nfcServicePtr->NotifyMessageToVendor(KITS::DEF_PAYMENT_APP_CHANGE_KEY, defaultPaymentElement_.GetBundleName());
+        ElementSnapshot snapshot = GetElementSnapshot();
+        nfcServicePtr->NotifyMessageToVendor(KITS::DEF_PAYMENT_APP_CHANGE_KEY,
+            snapshot.defaultElement.GetBundleName());
     }
     DebugLog("CeService Initialize end");
 }
@@ -610,14 +636,19 @@ bool CeService::InitDefaultPaymentApp()
         ErrorLog("register default payment app failed");
         return false;
     }
+    ElementName defaultPaymentElement;
     DelayedSingleton<SettingDataShareImpl>::GetInstance()->GetElementName(
-        nfcDefaultPaymentApp, KITS::DATA_SHARE_KEY_NFC_PAYMENT_DEFAULT_APP, defaultPaymentElement_);
-    defaultPaymentBundleInstalled_ =
-        ExternalDepsProxy::GetInstance().IsBundleInstalled(defaultPaymentElement_.GetBundleName());
+        nfcDefaultPaymentApp, KITS::DATA_SHARE_KEY_NFC_PAYMENT_DEFAULT_APP, defaultPaymentElement);
+    bool installed = ExternalDepsProxy::GetInstance().IsBundleInstalled(defaultPaymentElement.GetBundleName());
+    {
+        std::lock_guard<std::mutex> lock(configRoutingMutex_);
+        defaultPaymentElement_ = defaultPaymentElement;
+        defaultPaymentBundleInstalled_ = installed;
+    }
 
-    std::string appStatus = defaultPaymentBundleInstalled_ ? APP_ADDED : APP_REMOVED;
-    ExternalDepsProxy::GetInstance().WriteDefaultPaymentAppChangeHiSysEvent(defaultPaymentElement_.GetBundleName(),
-                                                                            appStatus);
+    std::string appStatus = installed ? APP_ADDED : APP_REMOVED;
+    ExternalDepsProxy::GetInstance().WriteDefaultPaymentAppChangeHiSysEvent(
+        defaultPaymentElement.GetBundleName(), appStatus);
     initDefaultPaymentAppDone_ = true;
     return true;
 }
@@ -626,16 +657,19 @@ void CeService::Deinitialize()
 {
     DebugLog("CeService Deinitialize start");
     ClearAidEntriesCache();
-    foregroundElement_.SetBundleName("");
-    foregroundElement_.SetAbilityName("");
-    foregroundElement_.SetDeviceID("");
-    foregroundElement_.SetModuleName("");
-    defaultPaymentElement_.SetBundleName("");
-    defaultPaymentElement_.SetAbilityName("");
-    defaultPaymentElement_.SetDeviceID("");
-    defaultPaymentElement_.SetModuleName("");
+    {
+        std::lock_guard<std::mutex> lock(configRoutingMutex_);
+        foregroundElement_.SetBundleName("");
+        foregroundElement_.SetAbilityName("");
+        foregroundElement_.SetDeviceID("");
+        foregroundElement_.SetModuleName("");
+        defaultPaymentElement_.SetBundleName("");
+        defaultPaymentElement_.SetAbilityName("");
+        defaultPaymentElement_.SetDeviceID("");
+        defaultPaymentElement_.SetModuleName("");
+        dynamicAids_.clear();
+    }
     initDefaultPaymentAppDone_ = false;
-    dynamicAids_.clear();
     Uri nfcDefaultPaymentApp(KITS::NFC_DATA_URI_PAYMENT_DEFAULT_APP);
     DelayedSingleton<SettingDataShareImpl>::GetInstance()->ReleaseDataObserver(nfcDefaultPaymentApp,
                                                                                dataRdbObserver_);
@@ -683,8 +717,9 @@ void CeService::ClearHceInfo()
 
 bool CeService::StopHce(const ElementName &element, Security::AccessToken::AccessTokenID callerToken)
 {
-    bool isForegroud = element.GetBundleName() == foregroundElement_.GetBundleName() &&
-                       element.GetAbilityName() == foregroundElement_.GetAbilityName();
+    ElementSnapshot snapshot = GetElementSnapshot();
+    bool isForegroud = element.GetBundleName() == snapshot.foregroundElement.GetBundleName() &&
+                       element.GetAbilityName() == snapshot.foregroundElement.GetAbilityName();
     if (isForegroud) {
         ClearHceInfo();
         InfoLog("StopHce: refresh route table");
@@ -711,7 +746,8 @@ bool CeService::HandleWhenRemoteDie(Security::AccessToken::AccessTokenID callerT
         return false;
     }
 
-    bool isForegroud = hapTokenInfo.bundleName == foregroundElement_.GetBundleName();
+    ElementSnapshot snapshot = GetElementSnapshot();
+    bool isForegroud = hapTokenInfo.bundleName == snapshot.foregroundElement.GetBundleName();
     if (isForegroud) {
         ClearHceInfo();
         InfoLog("remote die: refresh route table");
