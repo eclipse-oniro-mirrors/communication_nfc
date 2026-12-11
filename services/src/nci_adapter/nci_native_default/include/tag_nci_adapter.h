@@ -14,6 +14,7 @@
  */
 #ifndef TAG_NCI_ADAPTER_H
 #define TAG_NCI_ADAPTER_H
+#include <atomic>
 #include <mutex>
 #include <vector>
 #include "ndef_utils.h"
@@ -217,7 +218,7 @@ private:
     uint32_t connectedType_ = TagHost::TARGET_TYPE_UNKNOWN;
     uint32_t connectedTechIdx_ = 0;
     uint32_t connectedRfIface_ = NFA_INTERFACE_ISO_DEP;
-    TagState tagState_ = IDLE;
+    std::atomic<TagState> tagState_ {IDLE};
 
     // data for updating connection status
     int targetType_ = 0;

@@ -612,9 +612,12 @@ tNFA_TECHNOLOGY_MASK RoutingManager::UpdateEeTechRouteSetting()
 bool RoutingManager::CommitRouting()
 {
     tNFA_STATUS status = 0;
-    if (isEeInfoChanged_) {
-        seTechMask_ = UpdateEeTechRouteSetting();
-        isEeInfoChanged_ = false;
+    {
+        SynchronizeGuard guard(eeInfoEvent_);
+        if (isEeInfoChanged_) {
+            seTechMask_ = UpdateEeTechRouteSetting();
+            isEeInfoChanged_ = false;
+        }
     }
     {
         SynchronizeGuard guard(eeUpdateEvent_);
