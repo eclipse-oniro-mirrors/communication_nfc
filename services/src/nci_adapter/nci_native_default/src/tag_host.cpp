@@ -152,6 +152,7 @@ bool TagHost::IsTagFieldOn()
 void TagHost::PauseFieldChecking()
 {
     DebugLog("TagHost::PauseFieldChecking");
+    NFC::SynchronizeGuard guard(fieldCheckWatchDog_);
     isPauseFieldChecking_ = true;
     isSkipNextFieldChecking_ = true;
 }
@@ -159,6 +160,7 @@ void TagHost::PauseFieldChecking()
 void TagHost::ResumeFieldChecking()
 {
     DebugLog("TagHost::ResumeFieldChecking");
+    NFC::SynchronizeGuard guard(fieldCheckWatchDog_);
     isPauseFieldChecking_ = false;
     isSkipNextFieldChecking_ = true;
 }

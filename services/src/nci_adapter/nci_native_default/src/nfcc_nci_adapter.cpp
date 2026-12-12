@@ -684,7 +684,7 @@ bool NfccNciAdapter::Initialize()
             TagNciAdapterNtf::GetInstance().RegisterNdefHandler();
             discoveryDuration_ = DEFAULT_DISCOVERY_DURATION;
             NFA_SetRfDiscoveryDuration(static_cast<uint16_t>(discoveryDuration_));
-            DebugLog("NfccNciAdapter::Initialize: nfc enabled = %{public}d", isNfcEnabled_);
+            DebugLog("NfccNciAdapter::Initialize: nfc enabled = %{public}d", isNfcEnabled_.load());
             return isNfcEnabled_;
         }
     }
@@ -695,7 +695,7 @@ bool NfccNciAdapter::Initialize()
         DebugLog("NfccNciAdapter::Initialize: status = %{public}d", status);
     }
     NfcAdaptation::GetInstance().Finalize();
-    DebugLog("NfccNciAdapter::Initialize: nfc enabled = %{public}d", isNfcEnabled_);
+    DebugLog("NfccNciAdapter::Initialize: nfc enabled = %{public}d", isNfcEnabled_.load());
     return isNfcEnabled_;
 }
 
