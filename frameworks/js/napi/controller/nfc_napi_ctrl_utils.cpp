@@ -27,6 +27,8 @@ constexpr const char* KEY_CODE = "code";
 constexpr const char* KEY_DATA = "data";
 
 constexpr const char* NFC_PERM_DESC = "ohos.permission.MANAGE_SECURE_SETTINGS";
+constexpr const char* ERR_EMULATOR_NOT_SUPPORT =
+    "The capability is not supported on the emulator at this time";
 
 static const std::map<int, std::string> ERR_MSG_MAP = {
     { ErrorCode::ERR_NFC_BASE,
@@ -119,6 +121,15 @@ bool CheckNfcStatusCodeAndThrow(const napi_env &env, int statusCode, const std::
 void ThrowCapabilityError(const napi_env &env)
 {
     napi_throw(env, GenerateBusinessError(env, BUSI_ERR_CAPABILITY, "Capability not supported"));
+}
+
+napi_value EmulatorNotSupport(napi_env env, napi_callback_info info)
+{
+    (void)info;
+    ErrorLog("%{public}s", ERR_EMULATOR_NOT_SUPPORT);
+    napi_value error = GenerateBusinessError(env, BUSI_ERR_EMULATOR, ERR_EMULATOR_NOT_SUPPORT);
+    napi_throw(env, error);
+    return CreateUndefined(env);
 }
 } // namespace KITS
 } // namespace NFC

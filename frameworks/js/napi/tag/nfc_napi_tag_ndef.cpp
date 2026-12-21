@@ -109,9 +109,15 @@ napi_value NdefMessage_Constructor(napi_env env, napi_callback_info cbinfo)
 
 napi_value NapiNdefTag::RegisterNdefMessageJSClass(napi_env env, napi_value exports)
 {
+#ifdef IS_EMULATOR
+    napi_property_descriptor desc[] = {
+        DECLARE_NAPI_FUNCTION("getNdefRecords", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor desc[] = {
         DECLARE_NAPI_FUNCTION("getNdefRecords", NapiNdefMessage::GetNdefRecords),
     };
+#endif
 
     // NdefMessage_Constructor is for GetNdefMessage and Read NdefMessage NAPI with no params
     napi_value constructor = nullptr;

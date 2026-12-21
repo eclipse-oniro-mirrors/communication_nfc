@@ -32,6 +32,7 @@ const static int BUSI_ERR_PERM = 201; // Permission denied.
 const static int BUSI_ERR_NOT_SYSTEM_APP = 202; // not system app.
 const static int BUSI_ERR_PARAM = 401; // The parameter check failed.
 const static int BUSI_ERR_CAPABILITY = 801; // Capability not supported.
+constexpr int BUSI_ERR_EMULATOR = 804; // The capability is not supported on the emulator at this time.
 
 const static int BUSI_ERR_TAG_STATE_INVALID = 3100201; // nfc tag state invalid.
 const static int BUSI_ERR_ELEMENT_STATE_INVALID = 3100202; // The element state is invalid.
@@ -45,6 +46,8 @@ const static int BUSI_ERR_HCE_STATE_INVALID = 3100301; // nfc hce state invalid.
 constexpr const char* TAG_PERM_DESC = "ohos.permission.NFC_TAG";
 constexpr const char* CARD_EMULATION_PERM_DESC = "ohos.permission.NFC_CARD_EMULATION";
 constexpr const char* ERR_INIT_CONTEXT = "Initialize context failed.";
+constexpr const char* ERR_EMULATOR_NOT_SUPPORT =
+    "The capability is not supported on the emulator at this time";
 
 enum JS_CALLBACK_ARGV : size_t {
     CALLBACK_ARGV_INDEX_0 = 0,
@@ -217,6 +220,7 @@ bool CheckArgCountAndThrow(const napi_env &env, int argCount, int expCount);
 bool CheckTagStatusCodeAndThrow(const napi_env &env, int statusCode, const std::string &funcName);
 bool CheckHceStatusCodeAndThrow(const napi_env &env, int statusCode, const std::string &funcName);
 void ThrowCapabilityError(const napi_env &env);
+napi_value EmulatorNotSupport(napi_env env, napi_callback_info info);
 } // namespace KITS
 } // namespace NFC
 } // namespace OHOS

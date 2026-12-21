@@ -26,6 +26,7 @@ namespace KITS {
 const static int BUSI_ERR_PERM = 201; // Permission denied.
 const static int BUSI_ERR_PARAM = 401; // The parameter check failed.
 const static int BUSI_ERR_CAPABILITY = 801; // Capability not supported.
+constexpr int BUSI_ERR_EMULATOR = 804; // The capability is not supported on the emulator at this time.
 const static int BUSI_ERR_NFC_STATE_INVALID = 3100101; // nfc state is abnormal.
 
 napi_value CreateUndefined(napi_env env);
@@ -36,6 +37,7 @@ napi_value GenerateBusinessError(const napi_env &env, int errCode, const std::st
 
 bool CheckNfcStatusCodeAndThrow(const napi_env &env, int statusCode, const std::string funcName);
 void ThrowCapabilityError(const napi_env &env);
+napi_value EmulatorNotSupport(napi_env env, napi_callback_info info);
 } // namespace KITS
 } // namespace NFC
 } // namespace OHOS

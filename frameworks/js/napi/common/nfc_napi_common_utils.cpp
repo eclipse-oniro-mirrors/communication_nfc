@@ -704,6 +704,15 @@ napi_value GenerateBusinessError(const napi_env &env, int errCode, const std::st
     return businessError;
 }
 
+napi_value EmulatorNotSupport(napi_env env, napi_callback_info info)
+{
+    (void)info;
+    ErrorLog("%{public}s", ERR_EMULATOR_NOT_SUPPORT);
+    napi_value error = GenerateBusinessError(env, BUSI_ERR_EMULATOR, ERR_EMULATOR_NOT_SUPPORT);
+    napi_throw(env, error);
+    return CreateUndefined(env);
+}
+
 bool CheckUnwrapStatusAndThrow(const napi_env &env, napi_status status, int errCode)
 {
     if (status != napi_ok) {

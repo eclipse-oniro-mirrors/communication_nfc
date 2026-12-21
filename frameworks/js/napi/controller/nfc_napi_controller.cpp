@@ -17,6 +17,7 @@
 #include "napi/native_node_api.h"
 #include "nfc_napi_controller_adapter.h"
 #include "nfc_napi_controller_event.h"
+#include "nfc_napi_ctrl_utils.h"
 #include "nfc_sdk_common.h"
 
 namespace OHOS {
@@ -62,6 +63,20 @@ static napi_value CreateEnumNfcState(napi_env env, napi_value exports)
 static napi_value InitJs(napi_env env, napi_value exports)
 {
     DebugLog("Init, nfc_napi_controller");
+#ifdef IS_EMULATOR
+    napi_property_descriptor desc[] = {
+        DECLARE_NAPI_FUNCTION("openNfc", EmulatorNotSupport), // @deprecated since 9
+        DECLARE_NAPI_FUNCTION("enableNfc", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("closeNfc", EmulatorNotSupport), // @deprecated since 9
+        DECLARE_NAPI_FUNCTION("disableNfc", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getNfcState", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("isNfcAvailable", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("isNfcSupported", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("isNfcOpen", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("on", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("off", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor desc[] = {
         DECLARE_NAPI_FUNCTION("openNfc", OpenNfc), // @deprecated since 9
         DECLARE_NAPI_FUNCTION("enableNfc", EnableNfc),
@@ -74,6 +89,7 @@ static napi_value InitJs(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("on", On),
         DECLARE_NAPI_FUNCTION("off", Off),
     };
+#endif
 
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(napi_property_descriptor), desc));
     CreateEnumNfcState(env, exports);

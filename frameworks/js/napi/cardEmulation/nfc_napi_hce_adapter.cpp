@@ -84,6 +84,18 @@ sptr<HceCmdListenerEvent> hceCmdListenerEvent = sptr<HceCmdListenerEvent>(new Hc
 napi_value NfcNapiHceAdapter::Init(napi_env env, napi_value exports)
 {
     napi_status status;
+#ifdef IS_EMULATOR
+    napi_property_descriptor properties[] = {
+        DECLARE_NAPI_FUNCTION("on", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("off", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("transmit", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("stop", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("stopHCE", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("startHCE", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("start", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("sendResponse", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor properties[] = {
         DECLARE_NAPI_FUNCTION("on", NfcNapiHceAdapter::OnHceCmd),
         DECLARE_NAPI_FUNCTION("off", NfcNapiHceAdapter::OffHceCmd),
@@ -94,6 +106,7 @@ napi_value NfcNapiHceAdapter::Init(napi_env env, napi_value exports)
         DECLARE_NAPI_FUNCTION("start", NfcNapiHceAdapter::StartHCE),
         DECLARE_NAPI_FUNCTION("sendResponse", NfcNapiHceAdapter::SendResponse),
     };
+#endif
 
     char hceClassName[] = "HceService";
 

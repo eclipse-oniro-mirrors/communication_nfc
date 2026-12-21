@@ -82,12 +82,21 @@ static napi_value CreateEnumCardType(napi_env env, napi_value exports)
 static napi_value InitJs(napi_env env, napi_value exports)
 {
     DebugLog("Init, nfc_napi_cardEmulation");
+#ifdef IS_EMULATOR
+    napi_property_descriptor desc[] = {
+        DECLARE_NAPI_FUNCTION("isSupported", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("hasHceCapability", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("isDefaultService", EmulatorNotSupport),
+        DECLARE_NAPI_FUNCTION("getPaymentServices", EmulatorNotSupport),
+    };
+#else
     napi_property_descriptor desc[] = {
         DECLARE_NAPI_FUNCTION("isSupported", IsSupported),
         DECLARE_NAPI_FUNCTION("hasHceCapability", HasHceCapability),
         DECLARE_NAPI_FUNCTION("isDefaultService", IsDefaultService),
         DECLARE_NAPI_FUNCTION("getPaymentServices", GetPaymentServices),
     };
+#endif
 
     NAPI_CALL(env, napi_define_properties(env, exports, sizeof(desc) / sizeof(napi_property_descriptor), desc));
     CreateEnumFeatureType(env, exports);
