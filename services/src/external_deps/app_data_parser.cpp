@@ -616,6 +616,9 @@ void AppDataParser::GetHceAppsFromVendor(std::vector<HceAppAidInfo> &hceApps)
             appAidInfo->element = appAidInfoWant.GetElement();
             std::vector<std::string> otherAidList = appAidInfoWant.GetStringArrayParam(KITS::KEY_OTHER_AID);
             std::vector<std::string> paymentAidList = appAidInfoWant.GetStringArrayParam(KITS::KEY_PAYMENT_AID);
+            appAidInfo->requiresUnlock = appAidInfoWant.GetBoolParam(KITS::KEY_REQUIRES_UNLOCK, true);
+            appAidInfo->requiresScreenOn = appAidInfoWant.GetBoolParam(KITS::KEY_REQUIRES_SCREEN_ON, true);
+            appAidInfo->isOnHost = appAidInfoWant.GetBoolParam(KITS::KEY_IS_ON_HOST, true);
             for (std::string otherAid : otherAidList) {
                 std::shared_ptr<AidInfo> aidInfo = std::make_shared<AidInfo>();
                 aidInfo->name = KITS::KEY_OTHER_AID;
