@@ -28,7 +28,18 @@ const int FIELD_COMMON_EVENT_INTERVAL = 1000;
 const int DEACTIVATE_TIMEOUT = 6000;
 static const int DEFAULT_HOST_ROUTE_DEST = 0x00;
 static const int PWR_STA_SWTCH_ON_SCRN_UNLCK = 0x01;
+static const int PWR_STA_SWTCH_OFF = 0x02;
+static const int PWR_STA_BATT_OFF = 0x04;
+static const int PWR_STA_SWTCH_ON_SCRN_OFF = 0x08;
+static const int PWR_STA_SWTCH_ON_SCRN_LOCK = 0x10;
+static const int PWR_STA_SWTCH_ON_SCRN_OFF_LOCK = 0x20;
 static const int DEFAULT_PWR_STA_HOST = PWR_STA_SWTCH_ON_SCRN_UNLCK;
+static const int PWR_STA_HOST_ALL_SCREEN_STATE = PWR_STA_SWTCH_OFF | PWR_STA_SWTCH_ON_SCRN_OFF |
+                                                 PWR_STA_SWTCH_ON_SCRN_OFF_LOCK;
+static const int PWR_STA_HOST_ALL_UNLOCK_STATE = PWR_STA_SWTCH_OFF | PWR_STA_SWTCH_ON_SCRN_OFF_LOCK |
+                                                 PWR_STA_SWTCH_ON_SCRN_LOCK;
+static const int DEFAULT_PWR_STA_FOR_TECH_A_B = DEFAULT_PWR_STA_HOST | PWR_STA_SWTCH_OFF |
+    PWR_STA_SWTCH_ON_SCRN_OFF | PWR_STA_SWTCH_ON_SCRN_LOCK | PWR_STA_SWTCH_ON_SCRN_OFF_LOCK;
 constexpr const char* APP_REMOVED = "app_removed";
 constexpr const char* APP_ADDED = "app_added";
 const size_t MAX_AID_LENGTH = 128;
@@ -206,21 +217,33 @@ void CeService::BuildAidEntries(std::map<std::string, AidEntry> &aidEntries)
     InfoLog("AddAidRoutingHceOtherAids: hce apps size %{public}zu", hceApps.size());
     for (const AppDataParser::HceAppAidInfo &appAidInfo : hceApps) {
         bool isForeground = appAidInfo.element.GetBundleName() == foregroundElement_.GetBundleName() &&
-                           appAidInfo.element.GetAbilityName() == foregroundElement_.GetAbilityName();
+                            appAidInfo.element.GetAbilityName() == foregroundElement_.GetAbilityName();
         bool isDefaultPayment = appAidInfo.element.GetBundleName() == defaultPaymentElement_.GetBundleName() &&
                                 appAidInfo.element.GetAbilityName() == defaultPaymentElement_.GetAbilityName();
         for (const AppDataParser::AidInfo &aidInfo : appAidInfo.customDataAid) {
             // add payment aid of default payment app and foreground app
             // add other aid of all apps
             bool shouldAdd = KITS::KEY_OTHER_AID == aidInfo.name || isForeground || isDefaultPayment;
-            if (shouldAdd) {
-                AidEntry aidEntry;
-                aidEntry.aid = aidInfo.value;
-                aidEntry.aidInfo = 0;
-                aidEntry.power = DEFAULT_PWR_STA_HOST;
-                aidEntry.route = DEFAULT_HOST_ROUTE_DEST;
-                aidEntries[aidInfo.value] = aidEntry;
+            if (!shouldAdd) {
+                continue;
             }
+            AidEntry aidEntry;
+            aidEntry.aid = aidInfo.value;
+            aidEntry.aidInfo = 0;
+            aidEntry.power = DEFAULT_PWR_STA_FOR_TECH_A_B;
+            if (appAidInfo.isOnHost) {
+                aidEntry.power &= ~PWR_STA_SWTCH_OFF;
+            } else if (appAidInfo.requiresUnlock) {
+                aidEntry.power &= ~PWR_STA_SWTCH_ON_SCRN_LOCK;
+            }
+            if (appAidInfo.requiresScreenOn) {
+                aidEntry.power &= ~PWR_STA_HOST_ALL_SCREEN_STATE;
+            }
+            if (appAidInfo.requiresUnlock) {
+                aidEntry.power &= ~PWR_STA_HOST_ALL_UNLOCK_STATE;
+            }
+            aidEntry.route = DEFAULT_HOST_ROUTE_DEST;
+            aidEntries[aidInfo.value] = aidEntry;
         }
     }
     for (const std::string &aid : dynamicAids_) {

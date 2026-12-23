@@ -95,6 +95,15 @@ constexpr const char* KEY_PAYMENT_AID = "payment-aid";
 /** Other type of card emulation metadata name */
 constexpr const char* KEY_OTHER_AID = "other-aid";
 
+/** whether the hce service requires device unlock */
+constexpr const char* KEY_REQUIRES_UNLOCK = "requiresUnlock";
+ 
+/** whether the hce service requires screen on */
+constexpr const char* KEY_REQUIRES_SCREEN_ON = "requiresScreenOn";
+ 
+/** whether the service is on host or not */
+constexpr const char* KEY_IS_ON_HOST = "isOnHost";
+
 /** secureElement of metadata name */
 constexpr const char* KEY_SECURE_ELEMENT = "secureElement";
 

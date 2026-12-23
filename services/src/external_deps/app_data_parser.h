@@ -58,6 +58,9 @@ public:
         int32_t appIndex;
         std::string offhostSe;
         std::vector<AidInfo> customDataAid;
+        bool requiresUnlock = true;
+        bool requiresScreenOn = true;
+        bool isOnHost = true;
     };
 
     std::vector<TagAppTechInfo> g_tagAppAndTechMap;

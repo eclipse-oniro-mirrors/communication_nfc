@@ -152,6 +152,21 @@ HWTEST_F(CeServiceTest, InitConfigAidRouting003, TestSize.Level1)
 }
 
 /**
+ * @tc.name: InitConfigAidRouting004
+ * @tc.desc: Test CeServiceTest InitConfigAidRouting.
+ * @tc.type: FUNC
+ */
+HWTEST_F(CeServiceTest, InitConfigAidRouting004, TestSize.Level1)
+{
+    std::shared_ptr<NfcService> nfcService = std::make_shared<NfcService>();
+    std::shared_ptr<NCI::INciCeInterface> nciCeProxy = nullptr;
+    std::shared_ptr<CeService> ceService = std::make_shared<CeService>(nfcService, nciCeProxy);
+    nfcService->Initialize();
+    bool ret = ceService->InitConfigAidRouting(false);
+    ASSERT_TRUE(!ret);
+}
+
+/**
  * @tc.name: OnDefaultPaymentServiceChange001
  * @tc.desc: Test CeServiceTest OnDefaultPaymentServiceChange.
  * @tc.type: FUNC
