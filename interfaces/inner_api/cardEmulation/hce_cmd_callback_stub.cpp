@@ -93,16 +93,20 @@ int HceCmdCallbackStub::RemoteOnCeApduData(MessageParcel &data, MessageParcel &r
     InfoLog("run %{public}zu datasize ", data.GetRawDataSize());
     std::vector<uint8_t> apduData;
     data.ReadUInt8Vector(&apduData);
-    std::unique_lock<std::shared_mutex> guard(callbackMutex);
     OnCeApduData(apduData);
     reply.WriteInt32(KITS::ERR_NONE); /* Reply 0 to indicate that no exception occurs. */
     return KITS::ERR_NONE;
 }
 void HceCmdCallbackStub::OnCeApduData(const std::vector<uint8_t> &data)
 {
-    if (callback_) {
+    sptr<IHceCmdCallback> callback = nullptr;
+    {
+        std::shared_lock<std::shared_mutex> guard(callbackMutex);
+        callback = callback_;
+    }
+    if (callback != nullptr) {
         DebugLog("HceCmdCallbackStub callback_");
-        callback_->OnCeApduData(data);
+        callback->OnCeApduData(data);
     }
 }
 }
